@@ -5,12 +5,13 @@
  * Layout:
  *   [project name + stage chip]   [LoopRail centered]   [metric + saved + actions]
  */
-import { Share2, Download } from "lucide-react";
+import { Share2, Download, Search } from "lucide-react";
 import { LoopRail } from "./LoopRail";
 import { StatusPill, type Status } from "./StatusPill";
 import { DEMO_PROJECT } from "@/lib/mock/project";
 import { STAGE_BY_ID } from "@/lib/loop/stages";
 import { cn } from "@/lib/utils";
+import { PALETTE_OPEN_EVENT } from "./CommandPalette";
 
 const STATE_TO_PILL: Record<string, Status> = {
   running: "RUNNING",
@@ -85,6 +86,18 @@ export function TopStrip({ className }: { className?: string }) {
           Saved {project.lastSavedAt}
         </span>
         <div className="flex items-center gap-1">
+          <button
+            type="button"
+            aria-label="Open command palette"
+            onClick={() => window.dispatchEvent(new Event(PALETTE_OPEN_EVENT))}
+            className="hidden items-center gap-2 rounded-md border border-border bg-surface px-2 py-1.5 text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground sm:inline-flex"
+          >
+            <Search className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <span className="text-[12px]">Jump to…</span>
+            <kbd className="rounded border border-border bg-background px-1 py-px font-mono text-[10px] text-subtle-foreground">
+              ⌘K
+            </kbd>
+          </button>
           <button
             type="button"
             aria-label="Share"
