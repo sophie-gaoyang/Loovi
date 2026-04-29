@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { cn } from "@/lib/utils";
 import { AppShell } from "@/components/loovi/AppShell";
 import { StageScaffold } from "@/components/loovi/StageScaffold";
 import { PerformanceMetricCard } from "@/components/loovi/PerformanceMetricCard";
@@ -48,6 +50,11 @@ function SectionHeader({
 }
 
 function AnalyticsRoute() {
+  // §17.5 — first 48h predicts long-term outcome; default the time window to it.
+  // §17.2 — chip rail mirrors Studio's date-range chips.
+  const WINDOWS = ["First 48h", "7d", "28d", "90d", "Lifetime"] as const;
+  const [activeWindow, setActiveWindow] = useState<(typeof WINDOWS)[number]>("First 48h");
+
   return (
     <AppShell
       nextMove={{
@@ -63,6 +70,38 @@ function AnalyticsRoute() {
         status="REVIEW"
       >
         <div className="flex flex-col gap-10">
+          {/* Time-window chip rail — §17.2 / §17.5 */}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-subtle-foreground">
+              Window
+            </span>
+            {WINDOWS.map((w) => {
+              const active = w === activeWindow;
+              return (
+                <button
+                  key={w}
+                  type="button"
+                  onClick={() => setActiveWindow(w)}
+                  aria-pressed={active}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-[11px] tabular-nums transition-colors",
+                    active
+                      ? "border-primary/50 bg-primary/10 text-foreground"
+                      : "border-border bg-background text-muted-foreground hover:border-border-strong hover:text-foreground",
+                  )}
+                >
+                  {w === "First 48h" && (
+                    <span aria-hidden="true" className="h-1.5 w-1.5 rounded-sm bg-success" />
+                  )}
+                  {w}
+                </button>
+              );
+            })}
+            <span className="ml-1 font-mono text-[10px] text-subtle-foreground">
+              · first-48h is the leading indicator
+            </span>
+          </div>
+
           {/* Performance */}
           <section className="flex flex-col gap-4">
             <SectionHeader

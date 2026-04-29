@@ -3,7 +3,7 @@
  * The decision rule is sacred — humans must understand exactly when each
  * variant wins. No statistical jargon hidden behind a tooltip.
  */
-import { Scale } from "lucide-react";
+import { Scale, Check } from "lucide-react";
 import type { ABTestPlan } from "@/lib/mock/packaging";
 
 function Field({ label, value }: { label: string; value: string }) {
@@ -44,6 +44,22 @@ export function ABTestPlanCard({ plan }: { plan: ABTestPlan }) {
         <p className="text-[13px] leading-relaxed text-foreground">
           {plan.decisionRule}
         </p>
+        {/* §17.5 — A/B winners require BOTH CTR and AVD strength.
+            Surface the joint predicate so the rule cannot be read as CTR-only. */}
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-subtle-foreground">
+            Joint predicate
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-md border border-success/30 bg-success/10 px-2 py-0.5 font-mono text-[10px] tabular-nums text-success">
+            <Check className="h-2.5 w-2.5" strokeWidth={2.5} />
+            CTR
+          </span>
+          <span className="font-mono text-[10px] text-subtle-foreground">AND</span>
+          <span className="inline-flex items-center gap-1 rounded-md border border-success/30 bg-success/10 px-2 py-0.5 font-mono text-[10px] tabular-nums text-success">
+            <Check className="h-2.5 w-2.5" strokeWidth={2.5} />
+            AVD
+          </span>
+        </div>
       </div>
     </article>
   );
