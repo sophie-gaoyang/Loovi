@@ -3,7 +3,7 @@
  * Project switcher at top, 5 nav items in loop order, memory + settings at bottom.
  * See docs/design-strategy.md §2.2.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   ChevronsLeft,
