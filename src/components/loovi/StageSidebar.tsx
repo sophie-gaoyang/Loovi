@@ -43,10 +43,14 @@ const SECONDARY: NavItem[] = [
 const COLLAPSED_KEY = "loovi.stageSidebar.collapsed.v1";
 
 export function StageSidebar() {
-  const [collapsed, setCollapsed] = useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
-    return window.localStorage.getItem(COLLAPSED_KEY) === "1";
-  });
+  // Always render expanded on first paint to match SSR; hydrate from
+  // localStorage in an effect to avoid hydration mismatch.
+  const [collapsed, setCollapsed] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.localStorage.getItem(COLLAPSED_KEY) === "1") setCollapsed(true);
+  }, []);
 
   function toggle() {
     setCollapsed((c) => {
