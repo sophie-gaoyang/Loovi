@@ -17,6 +17,7 @@ import { Route as IntakeRouteImport } from './routes/intake'
 import { Route as InsightRouteImport } from './routes/insight'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as InsightLiveRouteImport } from './routes/insight.live'
 
 const WorkspaceRoute = WorkspaceRouteImport.update({
   id: '/workspace',
@@ -58,37 +59,45 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InsightLiveRoute = InsightLiveRouteImport.update({
+  id: '/live',
+  path: '/live',
+  getParentRoute: () => InsightRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
-  '/insight': typeof InsightRoute
+  '/insight': typeof InsightRouteWithChildren
   '/intake': typeof IntakeRoute
   '/memory': typeof MemoryRoute
   '/packaging': typeof PackagingRoute
   '/settings': typeof SettingsRoute
   '/workspace': typeof WorkspaceRoute
+  '/insight/live': typeof InsightLiveRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
-  '/insight': typeof InsightRoute
+  '/insight': typeof InsightRouteWithChildren
   '/intake': typeof IntakeRoute
   '/memory': typeof MemoryRoute
   '/packaging': typeof PackagingRoute
   '/settings': typeof SettingsRoute
   '/workspace': typeof WorkspaceRoute
+  '/insight/live': typeof InsightLiveRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
-  '/insight': typeof InsightRoute
+  '/insight': typeof InsightRouteWithChildren
   '/intake': typeof IntakeRoute
   '/memory': typeof MemoryRoute
   '/packaging': typeof PackagingRoute
   '/settings': typeof SettingsRoute
   '/workspace': typeof WorkspaceRoute
+  '/insight/live': typeof InsightLiveRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -101,6 +110,7 @@ export interface FileRouteTypes {
     | '/packaging'
     | '/settings'
     | '/workspace'
+    | '/insight/live'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -111,6 +121,7 @@ export interface FileRouteTypes {
     | '/packaging'
     | '/settings'
     | '/workspace'
+    | '/insight/live'
   id:
     | '__root__'
     | '/'
@@ -121,12 +132,13 @@ export interface FileRouteTypes {
     | '/packaging'
     | '/settings'
     | '/workspace'
+    | '/insight/live'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AnalyticsRoute: typeof AnalyticsRoute
-  InsightRoute: typeof InsightRoute
+  InsightRoute: typeof InsightRouteWithChildren
   IntakeRoute: typeof IntakeRoute
   MemoryRoute: typeof MemoryRoute
   PackagingRoute: typeof PackagingRoute
@@ -192,13 +204,31 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/insight/live': {
+      id: '/insight/live'
+      path: '/live'
+      fullPath: '/insight/live'
+      preLoaderRoute: typeof InsightLiveRouteImport
+      parentRoute: typeof InsightRoute
+    }
   }
 }
+
+interface InsightRouteChildren {
+  InsightLiveRoute: typeof InsightLiveRoute
+}
+
+const InsightRouteChildren: InsightRouteChildren = {
+  InsightLiveRoute: InsightLiveRoute,
+}
+
+const InsightRouteWithChildren =
+  InsightRoute._addFileChildren(InsightRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AnalyticsRoute: AnalyticsRoute,
-  InsightRoute: InsightRoute,
+  InsightRoute: InsightRouteWithChildren,
   IntakeRoute: IntakeRoute,
   MemoryRoute: MemoryRoute,
   PackagingRoute: PackagingRoute,

@@ -33,6 +33,10 @@ export interface AnchoredComment {
   body: string;
   sentiment: "positive" | "neutral" | "negative" | "confused";
   upvotes: number;
+  /** AI-classified intent — feeds the question generator. */
+  intent?: "confusion" | "praise" | "question" | "correction" | "drop";
+  /** Cohort the commenter belongs to. */
+  cohort?: ViewerCohort;
 }
 
 export interface InterviewTurn {
@@ -71,6 +75,77 @@ export interface ReactionSession {
   comments: AnchoredComment[];
   transcript: InterviewTurn[];
   edits: RecommendedEdit[];
+  clusters: ReactionCluster[];
+  questionQueue: InterviewQuestion[];
+}
+
+/** Viewer cohort slice — surfaces *who* is reacting, not just *what*. */
+export type ViewerCohort =
+  | "subscribers"
+  | "non-subs"
+  | "mobile"
+  | "desktop"
+  | "first-48h"
+  | "later";
+
+export const COHORT_LABEL: Record<ViewerCohort, string> = {
+  subscribers: "Subscribers",
+  "non-subs": "Non-subs",
+  mobile: "Mobile",
+  desktop: "Desktop",
+  "first-48h": "First 48h",
+  later: "Later",
+};
+
+/**
+ * A diagnosable cluster of viewer behavior at a timestamp range. Aggregates
+ * comments, retention deltas, replays, and drops into a single artifact the
+ * AI interviewer can build a question around.
+ */
+export interface ReactionCluster {
+  id: string;
+  kind: "confusion" | "drop" | "replay" | "delight";
+  /** Anchor time (sec). */
+  t: number;
+  /** Window around the anchor for context (sec). */
+  windowSec: number;
+  label: string;
+  /** Plain-English finding. */
+  summary: string;
+  /** Evidence count by source. */
+  evidence: {
+    comments: number;
+    retentionDeltaPp: number; // negative = drop, positive = replay/lift
+    interviewMentions: number;
+  };
+  /** Cohort distribution that this cluster over-indexes for. */
+  topCohorts: ViewerCohort[];
+  /** Confidence the signal is real (0..1). */
+  confidence: number;
+  /** Whether the AI has already drafted a follow-up question for it. */
+  hasQuestion: boolean;
+}
+
+/**
+ * A pending or sent AI follow-up interview question. Each question cites the
+ * cluster (and underlying evidence) that produced it, and waits for a human
+ * approval before going to the viewer.
+ */
+export interface InterviewQuestion {
+  id: string;
+  /** The cluster this question was generated from. */
+  clusterId: string;
+  anchorT: number;
+  /** What the AI is testing. */
+  hypothesis: string;
+  /** The proposed question text — sent verbatim if approved. */
+  question: string;
+  /** Cohort segment to invite (e.g. only viewers from the confusion cluster). */
+  targetCohort: ViewerCohort;
+  status: "draft" | "approved" | "sent" | "answered" | "rejected";
+  /** Number of viewers invited / responded once sent. */
+  invited?: number;
+  responded?: number;
 }
 
 /**
@@ -119,6 +194,8 @@ export const DEMO_REACTION_SESSION: ReactionSession = {
       body: "Wait, isn't it because the feather is lighter though?",
       sentiment: "confused",
       upvotes: 184,
+      intent: "confusion",
+      cohort: "non-subs",
     },
     {
       id: "c2",
@@ -127,6 +204,8 @@ export const DEMO_REACTION_SESSION: ReactionSession = {
       body: "lost me at 'air resistance' — can you say it slower",
       sentiment: "confused",
       upvotes: 92,
+      intent: "confusion",
+      cohort: "mobile",
     },
     {
       id: "c3",
@@ -135,6 +214,8 @@ export const DEMO_REACTION_SESSION: ReactionSession = {
       body: "rewatched the reveal three times. so clean.",
       sentiment: "positive",
       upvotes: 312,
+      intent: "praise",
+      cohort: "subscribers",
     },
     {
       id: "c4",
@@ -143,6 +224,8 @@ export const DEMO_REACTION_SESSION: ReactionSession = {
       body: "the apollo cut is everything",
       sentiment: "positive",
       upvotes: 421,
+      intent: "praise",
+      cohort: "subscribers",
     },
     {
       id: "c5",
@@ -151,6 +234,8 @@ export const DEMO_REACTION_SESSION: ReactionSession = {
       body: "ending felt abrupt. wanted one more beat.",
       sentiment: "negative",
       upvotes: 67,
+      intent: "correction",
+      cohort: "first-48h",
     },
   ],
   transcript: [
@@ -250,6 +335,85 @@ export const DEMO_REACTION_SESSION: ReactionSession = {
       ],
       predictedLift: 0.03,
       status: "GENERATED",
+    },
+  ],
+  clusters: [
+    {
+      id: "cl1",
+      kind: "confusion",
+      t: 14,
+      windowSec: 4,
+      label: "Confusion · 0:14",
+      summary:
+        "Non-sub mobile viewers ask the same question after the term \"air resistance\" lands without a visual.",
+      evidence: { comments: 23, retentionDeltaPp: -8, interviewMentions: 2 },
+      topCohorts: ["non-subs", "mobile"],
+      confidence: 0.84,
+      hasQuestion: true,
+    },
+    {
+      id: "cl2",
+      kind: "replay",
+      t: 27,
+      windowSec: 5,
+      label: "Replay spike · 0:27",
+      summary:
+        "Subscribers rewatch the vacuum-chamber reveal 3.1× the channel baseline.",
+      evidence: { comments: 11, retentionDeltaPp: 5, interviewMentions: 1 },
+      topCohorts: ["subscribers", "desktop"],
+      confidence: 0.78,
+      hasQuestion: false,
+    },
+    {
+      id: "cl3",
+      kind: "drop",
+      t: 50,
+      windowSec: 6,
+      label: "Drop-off · 0:50",
+      summary:
+        "First-48h viewers exit ~6s before the close; comments describe the outro as abrupt.",
+      evidence: { comments: 7, retentionDeltaPp: -4, interviewMentions: 1 },
+      topCohorts: ["first-48h"],
+      confidence: 0.69,
+      hasQuestion: true,
+    },
+  ],
+  questionQueue: [
+    {
+      id: "q1",
+      clusterId: "cl1",
+      anchorT: 14,
+      hypothesis:
+        "Confusion is caused by hearing the term \"air resistance\" without seeing it act on the feather.",
+      question:
+        "At 0:14, what made you stop or rewind? Did you want to see the air pushing the feather rather than hear the term?",
+      targetCohort: "non-subs",
+      status: "draft",
+    },
+    {
+      id: "q2",
+      clusterId: "cl3",
+      anchorT: 50,
+      hypothesis:
+        "The narrated outro reads as abrupt; viewers want a callback to the opener with no narration.",
+      question:
+        "The close at 0:50 — would a silent return to the opening drop feel better than the narrated outro? If yes, would you also want a beat of silence first?",
+      targetCohort: "first-48h",
+      status: "approved",
+      invited: 80,
+    },
+    {
+      id: "q3",
+      clusterId: "cl2",
+      anchorT: 27,
+      hypothesis:
+        "Subscribers replay the vacuum-chamber moment because the reveal is the payoff; leading with it should lift retention before the dip.",
+      question:
+        "You came back to the vacuum-chamber moment at 0:27. If the video opened on that beat instead, would the rest still feel necessary?",
+      targetCohort: "subscribers",
+      status: "sent",
+      invited: 120,
+      responded: 34,
     },
   ],
 };
