@@ -46,8 +46,8 @@ export function TopStrip({ className }: { className?: string }) {
             {project.channel}
           </span>
         </div>
-        <span className="hidden h-6 w-px bg-border md:block" />
-        <div className="hidden items-center gap-2 md:flex">
+        <span className="hidden h-6 w-px bg-border xl:block" />
+        <div className="hidden items-center gap-2 xl:flex">
           <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-subtle-foreground">
             Stage {currentStage.index}/9
           </span>
@@ -57,8 +57,8 @@ export function TopStrip({ className }: { className?: string }) {
       </div>
 
       {/* Center: LoopRail */}
-      <div className="flex flex-1 justify-center">
-        <div className="hidden w-full max-w-[640px] lg:block">
+      <div className="flex flex-1 justify-center min-w-0">
+        <div className="hidden w-full max-w-[520px] lg:block">
           <LoopRail
             currentStage={project.currentStage}
             stageStates={project.stageStates}
@@ -68,7 +68,7 @@ export function TopStrip({ className }: { className?: string }) {
 
       {/* Right: metric + saved + actions */}
       <div className="flex items-center gap-4">
-        <div className="hidden flex-col items-end leading-tight md:flex">
+        <div className="hidden flex-col items-end leading-tight xl:flex">
           <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-subtle-foreground">
             {project.primaryMetricLabel}
           </span>
