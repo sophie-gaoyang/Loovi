@@ -1,0 +1,302 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Loovi v1.1 design tokens — dark-only, oklch.
+ * See docs/design-strategy.md §1.1.
+ *
+ * Tokens MUST be mapped in @theme inline to reach Tailwind utilities.
+ * Tokens that aren't mapped don't exist.
+ */
+
+@theme inline {
+  /* Radius */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-pill: 9999px;
+
+  /* Surfaces */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-hover: var(--surface-hover);
+
+  /* Borders */
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+
+  /* Text */
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
+
+  /* Brand */
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-glow: var(--primary-glow);
+
+  /* Semantic */
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  /* Domain */
+  --color-scene-track: var(--scene-track);
+  --color-lineage: var(--lineage);
+
+  /* Charts */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* Sidebar */
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Motion (used as raw values in inline styles / animations) */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-stage: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Typography */
+  --font-sans:
+    "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-serif: "Fraunces", ui-serif, Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+:root {
+  --radius: 0.625rem;
+
+  /* Loovi is dark-only for v1. We intentionally serve the dark palette at
+   * :root so the app feels itself even before the .dark class is applied. */
+
+  --background: oklch(0.14 0.012 250);
+  --foreground: oklch(0.96 0.005 250);
+
+  --surface: oklch(0.18 0.014 250);
+  --surface-elevated: oklch(0.22 0.016 250);
+  --surface-hover: oklch(0.24 0.016 250);
+
+  --card: oklch(0.18 0.014 250);
+  --card-foreground: oklch(0.96 0.005 250);
+  --popover: oklch(0.22 0.016 250);
+  --popover-foreground: oklch(0.96 0.005 250);
+
+  --muted: oklch(0.22 0.012 250);
+  --muted-foreground: oklch(0.72 0.01 250);
+  --subtle-foreground: oklch(0.58 0.008 250);
+
+  --primary: oklch(0.72 0.18 265);
+  --primary-foreground: oklch(0.99 0.005 250);
+  --primary-glow: oklch(0.78 0.2 280);
+
+  --secondary: oklch(0.22 0.014 250);
+  --secondary-foreground: oklch(0.96 0.005 250);
+
+  --accent: oklch(0.78 0.16 55);
+  --accent-foreground: oklch(0.14 0.012 250);
+
+  --success: oklch(0.74 0.16 155);
+  --success-foreground: oklch(0.14 0.012 250);
+
+  --warning: oklch(0.78 0.15 75);
+  --warning-foreground: oklch(0.14 0.012 250);
+
+  --destructive: oklch(0.62 0.22 25);
+  --destructive-foreground: oklch(0.98 0.005 250);
+
+  --border: oklch(0.28 0.012 250);
+  --border-strong: oklch(0.36 0.014 250);
+  --input: oklch(0.28 0.012 250);
+  --ring: oklch(0.72 0.18 265);
+
+  --scene-track: oklch(0.3 0.04 250);
+  --lineage: oklch(0.55 0.08 280);
+
+  --chart-1: oklch(0.72 0.18 265);
+  --chart-2: oklch(0.78 0.2 280);
+  --chart-3: oklch(0.74 0.16 155);
+  --chart-4: oklch(0.78 0.16 55);
+  --chart-5: oklch(0.62 0.22 25);
+
+  --sidebar: oklch(0.16 0.012 250);
+  --sidebar-foreground: oklch(0.96 0.005 250);
+  --sidebar-primary: oklch(0.72 0.18 265);
+  --sidebar-primary-foreground: oklch(0.99 0.005 250);
+  --sidebar-accent: oklch(0.22 0.014 250);
+  --sidebar-accent-foreground: oklch(0.96 0.005 250);
+  --sidebar-border: oklch(0.28 0.012 250);
+  --sidebar-ring: oklch(0.72 0.18 265);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html,
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-feature-settings:
+      "ss01" on,
+      "cv11" on;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Mono-for-metadata is sacred — see §1.2 */
+  .font-mono,
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
+    font-feature-settings: "calt" off;
+  }
+
+  .font-serif {
+    font-family: var(--font-serif);
+  }
+
+  /* Inset top-glow elevation — see §1.3 */
+  .loovi-elevation {
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.04);
+  }
+
+  /* Modal scrim shadow — the one named exception */
+  .loovi-modal-shadow {
+    box-shadow: 0 8px 32px oklch(0 0 0 / 0.4);
+  }
+
+  /* Subtle grid backdrop for empty states / hero panels */
+  .loovi-grid-bg {
+    background-image:
+      linear-gradient(to right, oklch(1 0 0 / 0.025) 1px, transparent 1px),
+      linear-gradient(to bottom, oklch(1 0 0 / 0.025) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  /* Cinematic vignette overlay */
+  .loovi-vignette::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      ellipse at center,
+      transparent 40%,
+      oklch(0.1 0.012 250 / 0.6) 100%
+    );
+  }
+
+  /* Skeleton shimmer — used for streaming generation per §3.3 */
+  @keyframes loovi-shimmer {
+    0% {
+      background-position: -200% 0;
+    }
+    100% {
+      background-position: 200% 0;
+    }
+  }
+
+  .loovi-shimmer {
+    background: linear-gradient(
+      90deg,
+      var(--surface) 0%,
+      var(--surface-hover) 50%,
+      var(--surface) 100%
+    );
+    background-size: 200% 100%;
+    animation: loovi-shimmer 1.6s ease-in-out infinite;
+  }
+
+  /* Loop-running pulse — §1.4 */
+  @keyframes loovi-pulse {
+    0%, 100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.65;
+      transform: scale(0.96);
+    }
+  }
+
+  .loovi-pulse {
+    animation: loovi-pulse 1.8s ease-in-out infinite;
+  }
+
+  /* Reduced motion — §11 */
+  @media (prefers-reduced-motion: reduce) {
+    .loovi-shimmer,
+    .loovi-pulse {
+      animation: none;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* Focus — §11 */
+  :focus-visible {
+    outline: 2px solid var(--color-border-strong);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  /* Scrollbars (subtle, harness-feel) */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-border);
+    border-radius: 9999px;
+    border: 2px solid var(--color-background);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-border-strong);
+  }
+}
