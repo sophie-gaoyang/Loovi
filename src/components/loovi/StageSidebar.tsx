@@ -124,9 +124,14 @@ export function StageSidebar() {
 
 function NavRow({ item, collapsed }: { item: NavItem; collapsed: boolean }) {
   const { location } = useRouterState();
+  // Avoid hydration mismatch: don't compute "active" until after mount.
+  // The server may not know the active path; the client always does.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const active =
-    location.pathname === item.to ||
-    (item.to !== "/" && location.pathname.startsWith(item.to + "/"));
+    mounted &&
+    (location.pathname === item.to ||
+      (item.to !== "/" && location.pathname.startsWith(item.to + "/")));
   const Icon = item.icon;
   return (
     <li>
