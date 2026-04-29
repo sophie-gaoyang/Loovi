@@ -7,6 +7,7 @@ import { type ReactNode } from "react";
 import { TopStrip } from "./TopStrip";
 import { StageSidebar } from "./StageSidebar";
 import { NextMoveBar, type NextMove } from "./NextMoveBar";
+import { CommandPalette } from "./CommandPalette";
 import { cn } from "@/lib/utils";
 
 interface AppShellProps {
@@ -30,6 +31,7 @@ export function AppShell({ children, nextMove, className }: AppShellProps) {
         </main>
       </div>
       {nextMove && <NextMoveBar move={nextMove} />}
+      <CommandPalette />
     </div>
   );
 }
