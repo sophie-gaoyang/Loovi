@@ -505,3 +505,90 @@ The visual system is calm and editorial; the words must match.
 - Ellipses for personality ("Hmm…" → "Generating")
 
 **Tone reference:** Linear's product copy. Notion's empty states. YouTube Studio's metric labels. Never ChatGPT's chattiness.
+
+---
+
+## 17. YouTube reference patterns
+
+Loovi sits one layer above YouTube — it is the harness that produces what creators publish to YouTube and reads back what YouTube reports. The visual and interaction language should feel **adjacent to YouTube Studio**, not adjacent to consumer YouTube. This section catalogs what we borrow, what we invert, and what we explicitly reject, grounded in the 2024–2025 state of the platform.
+
+### 17.1 Two YouTubes, two design languages
+
+YouTube ships two surfaces with deliberately different design languages. Loovi must understand the difference because it lives next to **both** in the creator's day.
+
+| Surface | Audience | Visual register | What we learn |
+|---|---|---|---|
+| **youtube.com** (consumer) | Viewers | Brand-forward: red accents, ambient color halos, large thumbnails, generous whitespace, pill buttons, single solid CTA (Subscribe) | Restraint with color; the *content* is the UI; one dominant CTA at a time |
+| **studio.youtube.com** (Studio) | Creators | Sober ops tool: near-monochrome, dense tables, tabular numbers, small icons, Material chrome, charts with one accent color | Dense data is fine if typography is calm; tables beat cards for repeatable workflows; charts use one accent, never rainbow |
+
+**Loovi's position:** closer to Studio than to consumer YouTube. Dense, monochrome, tabular, with a single accent CTA. Consumer-YouTube cues (ambient color, large thumbnails) appear only inside artifact previews — never in the chrome.
+
+### 17.2 Patterns Loovi borrows directly
+
+These map cleanly onto patterns we already ship; this section names the lineage so future contributors don't drift.
+
+1. **Audience-retention curve as a primary diagnostic.** YouTube Studio's orange retention line over a horizontal video-length axis with a thumbnail scrubber is the most legible viewer-behavior visualization on the web. `ReactionScrubber` (§3.7) is a direct descendant. Keep the dual-trace (retention + sentiment) only because we have a second signal worth showing; collapse to single-trace if sentiment is missing rather than padding with noise.
+2. **Single solid CTA per screen.** YouTube's homepage has exactly one solid red button (Subscribe) on a video page — everything else is a translucent pill. `NextMoveBar` enforces the same rule for Loovi. Codified now in §1.5.
+3. **Pill metadata chips with mono numerals.** Studio's analytics cards show metric + delta + sparkline in a tight vertical stack with `tabular-nums`. Our `PerformanceMetricCard` and `StatusPill` follow the same grammar.
+4. **Right-side preview while editing.** Studio's upload flow shows a "how this card will appear in search / up-next" preview pinned to the right. Intake's live brief preview (§3.2) plays the same role for the brief artifact. Extend the pattern to Packaging — the title/thumbnail editor should show a YouTube-shaped preview pinned right.
+5. **Filterable content table with bulk actions.** Studio's Content tab is the canonical creative-ops table: thumbnail · title · visibility · date · views · CTR · likes ratio. Memory ledger and (eventually) project list should keep this column grammar — thumbnail-or-icon first, dense middle, numeric tail.
+6. **Chip rail for cheap horizontal filtering.** Consumer YouTube's "All / Music / Live / Gaming…" chips and Studio's date-range chips. Already used on `/memory` for memory-type filtering; extend to `/analytics` for time-window filtering.
+7. **Empty states with one illustration + one CTA.** Studio's empty content tab is a friendly Material illustration above a single primary action. Loovi's launchpad card on the dashboard is in the same spirit — keep it.
+8. **Saved reports.** Studio's 2025 Advanced Analytics overhaul lets creators save a configured report for re-use. Plan a "save view" capability for `/analytics` Advanced Mode (§17.5).
+
+### 17.3 Patterns Loovi inverts
+
+These patterns work for YouTube but would actively harm a creative-ops harness.
+
+1. **Ambient color as full-bleed background.** YouTube samples the player's dominant color into a halo behind the player. Loovi uses a **derivative**: optionally color the active project's accent (badge, sidebar selection, primary glow) using the dominant color of its current thumbnail/poster. We do **not** bleed it across the whole canvas — it would compete with status semantics. See §1.4.
+2. **Recommendation rail as next click target.** YouTube's right rail is the growth engine. Loovi's "next click" is the **next stage in the loop**, not a recommendation. The `NextMoveBar` is structurally a single-action equivalent of YouTube's Up Next — but the action is determined by loop position, not a model's recommendation.
+3. **Auto-play next.** YouTube auto-advances. Loovi never auto-advances stages. Every stage transition is a deliberate human approval (per §0 wedge 1, glass-box production).
+4. **Infinite scroll feed.** Consumer YouTube's home is an infinite algorithmic feed. Loovi's dashboard is a finite, named list of experiments. Pagination by intent — "completed loops", "running", "queued" — never by infinite scroll.
+5. **Hover preview thumbnails.** YouTube's hover-to-preview is delightful for browsing. For Loovi assets, hover triggers **lineage** (who edited what, when), not playback. Playback requires explicit click.
+
+### 17.4 Patterns Loovi explicitly rejects
+
+Worth naming so we don't accidentally drift toward them under "make it more familiar" feedback.
+
+- ❌ **Red as the brand accent.** Reserved by YouTube; using it would make Loovi feel like a Studio reskin. Loovi keeps electric indigo (§1.1).
+- ❌ **Subscribe-style follow buttons.** Loovi has no social graph.
+- ❌ **Comment threads as primary content.** Comments appear only inside the Reaction Lab, anchored to timestamps — never as a standalone feed.
+- ❌ **Like/dislike affordances on AI artifacts.** Approval is binary and tracked as lineage (APPROVED / REJECTED / REVIEW). A thumbs-up shadow ledger would create two competing truths.
+- ❌ **Notification bell with a red dot.** Loovi notifies via the NextMoveBar context, not a corner badge. If something needs attention, it changes the next move, not the chrome.
+
+### 17.5 Behavior data that shapes Loovi defaults
+
+From 2025 retention research (Retention Rabbit, Stripo benchmarks, YouTube algorithm posts):
+
+| Finding | Loovi consequence |
+|---|---|
+| Average video retains **~23.7%** of viewers; **55% drop in first 60s** | Brief and Scene Graph stages must surface a **first-30s focus** affordance — the hook is the highest-leverage edit. SceneCard already does this implicitly; make it explicit with a "hook beat" badge on the first scene. |
+| Algorithm shifted to **Valued Watch Time / Viewer Satisfaction**, not raw watch time | Reaction Lab's recommended edits should be ranked by **predicted satisfaction lift**, not predicted-views lift. Already encoded as `predictedLift` on `RecommendedEdit` — keep the framing. |
+| **Chapters lift watch time 10–30%** by reducing abandonment, not extending sessions | Packaging's `DescriptionEditor` auto-generates chapters from the scene graph — preserve this. Surface "abandonment risk per scene" in the workspace once we have a model for it. |
+| **CTR + AVD must both be strong**; one without the other doesn't ship | A/B test plan must require **both metrics** in its decision rule. `ABTestPlanCard`'s decision rule is already plain-English; future versions should enforce a CTR-AND-AVD predicate as a UI constraint, not free text. |
+| **First 48 hours** of performance predict long-term outcome | Insight should default its time window to **first 48h** when a video is fresh, then widen. Add a "first-48h" comparison toggle to `/analytics`. |
+| **Title + Thumbnail A/B testing is now native to Studio** (2025) | Loovi's packaging variants must export cleanly into YouTube's native A/B testing format when that integration lands. Until then, `ABTestPlanCard` is the source of truth for the experiment. |
+
+### 17.6 Studio 2025 features and how Loovi differentiates
+
+YouTube announced (Sep 2025, Made On YouTube): **Ask Studio** (NL Q&A on analytics), **native title A/B**, **Inspiration tab** (channel-grounded video ideas), and a simplified **Advanced Analytics**. These overlap with Loovi's surface area, so positioning matters.
+
+| Studio 2025 feature | Loovi differentiation |
+|---|---|
+| Ask Studio (NL Q&A) | Loovi answers from **typed artifacts with provenance**, not from a black-box NL surface. Every answer cites the brief, scene, asset, or learning entry it came from. |
+| Native title A/B | Studio tests two titles. Loovi tests **packaging as a system**: title × thumbnail × description × chapter set, with one explicit decision rule. |
+| Inspiration tab | Studio suggests ideas. Loovi grounds suggestions in **channel memory + diagnosis** — every suggestion cites the rule and source that produced it. |
+| Simplified Advanced Analytics | Loovi's Advanced Mode (planned, §3.6) joins **performance × variant × learning ledger × model health** in one pivot. Studio cannot — it does not see prompts, models, or eval scores. |
+
+### 17.7 Visual cribsheet
+
+Quick reference for contributors deciding between alternatives.
+
+- **Buttons:** rounded-md (4–6px), not pill (`rounded-full`). Pills are reserved for status chips (`StatusPill`).
+- **Icons:** outline, single-weight, `1.5–1.75` stroke. Filled only for active state on toggles.
+- **Numbers:** always `font-mono` + `tabular-nums`. No proportional digits anywhere a number changes.
+- **Charts:** one accent color per series. Maximum two series per chart in chrome (retention + sentiment is the exception, not the template).
+- **Cards:** `bg-surface` + `border-border` + `loovi-elevation`. No drop shadows; depth comes from the elevation utility, not from `shadow-*`.
+- **Empty rows:** dashed border, single CTA, mono caption. Never an emoji. Never "Oops!".
+- **Thumbnails inside Loovi chrome:** show at native aspect with a 1px border; never crop to circles or rounded squares (consumer-YouTube affordance).
+- **Live data:** label with a 2px filled dot (`bg-success`) before the metric, not a pulsing red dot (consumer-YouTube affordance).
