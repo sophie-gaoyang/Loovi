@@ -22,6 +22,8 @@ interface LoopRailProps {
   currentStage: StageId;
   stageStates: { stage: StageId; state: ProjectStageState }[];
   className?: string;
+  /** When true, stages render as non-interactive spans (safe inside an <a>). */
+  readOnly?: boolean;
 }
 
 const COLLAPSED_KEY = "loovi.loopRail.collapsed.v1";
@@ -69,7 +71,12 @@ function trackClasses(state: ProjectStageState) {
   return "bg-scene-track/50";
 }
 
-export function LoopRail({ currentStage, stageStates, className }: LoopRailProps) {
+export function LoopRail({
+  currentStage,
+  stageStates,
+  className,
+  readOnly = false,
+}: LoopRailProps) {
   const currentIdx = LOOP_STAGES.find((s) => s.id === currentStage)?.index ?? 1;
   const anyApproved = stageStates.some((s) => s.state === "approved");
   const { collapsed, toggle } = useRailCollapsed(anyApproved);
@@ -92,6 +99,26 @@ export function LoopRail({ currentStage, stageStates, className }: LoopRailProps
     >
       {/* Collapsed thin strip — expands on hover */}
       {collapsed ? (
+        readOnly ? (
+          <div
+            aria-label={`Loop progress: stage ${currentIdx} of 9`}
+            className="flex w-full items-center gap-[3px] py-2"
+          >
+            {LOOP_STAGES.map((stage) => {
+              const st = getState(stage.id);
+              return (
+                <span
+                  key={stage.id}
+                  className={cn(
+                    "h-1.5 flex-1 rounded-full",
+                    trackClasses(st),
+                    stage.id === currentStage && "h-2"
+                  )}
+                />
+              );
+            })}
+          </div>
+        ) : (
         <button
           type="button"
           onClick={toggle}
@@ -112,12 +139,14 @@ export function LoopRail({ currentStage, stageStates, className }: LoopRailProps
             );
           })}
         </button>
+        )
       ) : (
         <ExpandedRail
           stages={LOOP_STAGES}
           currentStage={currentStage}
           getState={getState}
           onCollapse={toggle}
+          readOnly={readOnly}
         />
       )}
     </div>
@@ -129,11 +158,13 @@ function ExpandedRail({
   currentStage,
   getState,
   onCollapse,
+  readOnly,
 }: {
   stages: LoopStage[];
   currentStage: StageId;
   getState: (s: StageId) => ProjectStageState;
   onCollapse: () => void;
+  readOnly: boolean;
 }) {
   return (
     <div className="flex items-center gap-1.5">
@@ -141,40 +172,54 @@ function ExpandedRail({
         const st = getState(stage.id);
         const isCurrent = stage.id === currentStage;
         const Icon = stage.icon;
+        const inner = (
+          <>
+            <span
+              className={cn(
+                "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full",
+                stateClasses(st, isCurrent)
+              )}
+            >
+              {st === "approved" ? (
+                <Check className="h-3 w-3" strokeWidth={2.5} />
+              ) : (
+                <Icon className="h-3 w-3" strokeWidth={1.75} />
+              )}
+            </span>
+            <span
+              className={cn(
+                "truncate font-mono text-[10px] uppercase tracking-[0.08em] transition-colors",
+                isCurrent
+                  ? "text-foreground"
+                  : st === "approved"
+                    ? "text-muted-foreground"
+                    : "text-subtle-foreground",
+                !readOnly && "group-hover/stage:text-foreground"
+              )}
+            >
+              {stage.shortLabel}
+            </span>
+          </>
+        );
         return (
           <div key={stage.id} className="flex flex-1 items-center gap-1.5">
-            <Link
-              to={stage.route}
-              aria-label={`Go to ${stage.label} (stage ${stage.index} of 9)`}
-              aria-current={isCurrent ? "step" : undefined}
-              className="group/stage flex min-w-0 flex-1 items-center gap-2"
-            >
+            {readOnly ? (
               <span
-                className={cn(
-                  "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full",
-                  stateClasses(st, isCurrent)
-                )}
+                aria-current={isCurrent ? "step" : undefined}
+                className="group/stage flex min-w-0 flex-1 items-center gap-2"
               >
-                {st === "approved" ? (
-                  <Check className="h-3 w-3" strokeWidth={2.5} />
-                ) : (
-                  <Icon className="h-3 w-3" strokeWidth={1.75} />
-                )}
+                {inner}
               </span>
-              <span
-                className={cn(
-                  "truncate font-mono text-[10px] uppercase tracking-[0.08em] transition-colors",
-                  isCurrent
-                    ? "text-foreground"
-                    : st === "approved"
-                      ? "text-muted-foreground"
-                      : "text-subtle-foreground",
-                  "group-hover/stage:text-foreground"
-                )}
+            ) : (
+              <Link
+                to={stage.route}
+                aria-label={`Go to ${stage.label} (stage ${stage.index} of 9)`}
+                aria-current={isCurrent ? "step" : undefined}
+                className="group/stage flex min-w-0 flex-1 items-center gap-2"
               >
-                {stage.shortLabel}
-              </span>
-            </Link>
+                {inner}
+              </Link>
+            )}
             {i < stages.length - 1 && (
               <span
                 aria-hidden
@@ -184,14 +229,16 @@ function ExpandedRail({
           </div>
         );
       })}
-      <button
-        type="button"
-        onClick={onCollapse}
-        aria-label="Collapse loop rail"
-        className="ml-1 rounded p-1 font-mono text-[10px] text-subtle-foreground transition-colors hover:bg-surface-hover hover:text-foreground"
-      >
-        ⊟
-      </button>
+      {!readOnly && (
+        <button
+          type="button"
+          onClick={onCollapse}
+          aria-label="Collapse loop rail"
+          className="ml-1 rounded p-1 font-mono text-[10px] text-subtle-foreground transition-colors hover:bg-surface-hover hover:text-foreground"
+        >
+          ⊟
+        </button>
+      )}
     </div>
   );
 }

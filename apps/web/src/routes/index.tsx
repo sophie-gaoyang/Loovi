@@ -82,6 +82,7 @@ function Dashboard() {
                       <LoopRail
                         currentStage={project.currentStage}
                         stageStates={project.stageStates}
+                        readOnly
                       />
                     </div>
 
