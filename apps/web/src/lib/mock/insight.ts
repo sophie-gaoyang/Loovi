@@ -73,24 +73,26 @@ export interface ReactionSession {
   edits: RecommendedEdit[];
 }
 
-/** Generate a smooth-but-eventful retention curve for the demo. */
+/**
+ * Generate a smooth-but-eventful retention curve for the demo.
+ * Deterministic — no Math.random() — so SSR and client agree.
+ */
 function buildSamples(durationSec: number): ReactionSample[] {
   const out: ReactionSample[] = [];
   for (let t = 0; t <= durationSec; t++) {
-    // base decay from 1.0 → ~0.55
     const decay = 1 - (t / durationSec) * 0.45;
-    // engineered dip around 14s (the "what most people guess" beat)
     const dip = t > 12 && t < 18 ? -0.08 * Math.sin(((t - 12) / 6) * Math.PI) : 0;
-    // small spike at the reveal (26s)
     const spike = t > 24 && t < 30 ? 0.05 * Math.sin(((t - 24) / 6) * Math.PI) : 0;
     const retention = Math.max(0.4, Math.min(1, decay + dip + spike));
-    // sentiment loosely tracks the curve, with confusion at the dip
+    // Deterministic pseudo-noise from t so SSR === CSR.
+    const noise = Math.sin(t * 12.9898) * 0.5;
+    const jitter = noise - Math.floor(noise); // 0..1, deterministic
     const sentiment =
       t > 13 && t < 19
-        ? -0.35 + Math.random() * 0.1
+        ? -0.35 + jitter * 0.1
         : t > 25 && t < 32
-          ? 0.55 + Math.random() * 0.1
-          : 0.15 + Math.random() * 0.15;
+          ? 0.55 + jitter * 0.1
+          : 0.15 + jitter * 0.15;
     out.push({ t, retention, sentiment });
   }
   return out;
