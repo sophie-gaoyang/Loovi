@@ -46,8 +46,8 @@ export function TopStrip({ className }: { className?: string }) {
             {project.channel}
           </span>
         </div>
-        <span className="hidden h-6 w-px bg-border xl:block" />
-        <div className="hidden items-center gap-2 xl:flex">
+        <span className="hidden h-6 w-px bg-border 2xl:block" />
+        <div className="hidden items-center gap-2 2xl:flex">
           <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-subtle-foreground">
             Stage {currentStage.index}/9
           </span>
@@ -68,7 +68,7 @@ export function TopStrip({ className }: { className?: string }) {
 
       {/* Right: metric + saved + actions */}
       <div className="flex items-center gap-4">
-        <div className="hidden flex-col items-end leading-tight xl:flex">
+        <div className="hidden flex-col items-end leading-tight 2xl:flex">
           <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-subtle-foreground">
             {project.primaryMetricLabel}
           </span>
@@ -81,7 +81,7 @@ export function TopStrip({ className }: { className?: string }) {
             </span>
           </span>
         </div>
-        <span className="hidden font-mono text-[10px] text-subtle-foreground lg:block">
+        <span className="hidden font-mono text-[10px] text-subtle-foreground 2xl:block">
           Saved {project.lastSavedAt}
         </span>
         <div className="flex items-center gap-1">
