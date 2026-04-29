@@ -3,7 +3,7 @@
  * Drag handle, thumb, title + duration, narration preview, prompt collapse,
  * status pill, and a "human-edited" lineage chip when applicable.
  */
-import { GripVertical, MoreHorizontal, PencilLine } from "lucide-react";
+import { GripVertical, MoreHorizontal, PencilLine, Flame } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { DemoScene } from "@/lib/mock/workspace";
 import { StatusPill } from "./StatusPill";
@@ -45,6 +45,18 @@ export function SceneCard({ scene, active, onSelect, className }: SceneCardProps
             <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-subtle-foreground">
               Scene {scene.index}
             </span>
+            {scene.index === 1 && (
+              // §17.5 — first 30s is the highest-leverage edit (55% drop in
+              // first 60s). Mark scene 1 as the hook beat so it never gets
+              // demoted by accident.
+              <span
+                title="Hook beat — first 30s drives 55% of drop-off"
+                className="inline-flex items-center gap-1 rounded-md border border-warning/40 bg-warning/10 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-warning"
+              >
+                <Flame className="h-2.5 w-2.5" strokeWidth={2} />
+                hook
+              </span>
+            )}
             <span className="text-[13px] font-medium text-foreground">
               {scene.title}
             </span>

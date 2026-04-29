@@ -25,8 +25,10 @@ export function VariantOutcomeTable({ variants, decisionRule }: Props) {
     <div className="loovi-elevation overflow-hidden rounded-xl border border-border bg-surface">
       <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3">
         <div className="flex flex-col gap-0.5">
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-subtle-foreground">
-            A/B outcome
+          <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-subtle-foreground">
+            {/* §17.7 — live data marker: 2px filled success dot, never a pulsing red. */}
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-sm bg-success" />
+            A/B outcome · live
           </span>
           <span className="text-[13px] text-muted-foreground">
             Resolved by decision rule
