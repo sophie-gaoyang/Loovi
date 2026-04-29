@@ -54,7 +54,7 @@ function Dashboard() {
             </p>
           </header>
 
-          <ul className="grid gap-4 md:grid-cols-2">
+          <ul className="grid gap-4 lg:grid-cols-2">
             {DEMO_PROJECTS.map((project) => {
               const currentStage = STAGE_BY_ID[project.currentStage];
               return (
