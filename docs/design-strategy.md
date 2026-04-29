@@ -20,6 +20,13 @@ The single document that governs every frontend build decision. Folds in the v1.
 - AI-Led Interview promoted to first-class section (§3.5, G3).
 - New: §11 Accessibility, §12 Performance budget, §13 State management, §14 Error taxonomy, §15 Edit lineage UX, §16 Copy voice.
 
+## Changelog from v1.1 → v1.2
+- New §17 — YouTube reference patterns and what Loovi borrows / inverts. Folds in the 2024 brand refresh, 2025 Studio updates (Ask Studio, A/B testing, simplified Advanced Analytics), and current viewer behavior data (23.7% avg retention, 55% drop in first 60s, valued-watch-time shift).
+- §1.4 — adds **ambient project color** as an optional accent derived from the active project's thumbnail / poster frame. Opt-in, never replaces semantic tokens.
+- §1.5 — codifies **single-solid-CTA-per-screen**, mirroring YouTube's red Subscribe convention (already enforced by `NextMoveBar` — now written down).
+- §3.6 — Analytics gains a planned **Advanced Mode** pivot view, modeled on YouTube Studio's 2025 simplified advanced analytics.
+- §3.8 — Reaction Lab gains explicit lineage from YouTube's audience-retention chart with timestamp scrubber.
+
 ---
 
 ## 0. Strategic Foundation
