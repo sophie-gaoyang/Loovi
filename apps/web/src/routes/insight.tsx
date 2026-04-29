@@ -1,11 +1,14 @@
 import { useMemo, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Radio } from "lucide-react";
 import { AppShell } from "@/components/loovi/AppShell";
 import { HarnessMetadataPanel } from "@/components/loovi/HarnessMetadataPanel";
 import { ReactionScrubber } from "@/components/loovi/ReactionScrubber";
 import { AnchoredCommentPin } from "@/components/loovi/AnchoredCommentPin";
 import { InterviewTranscript } from "@/components/loovi/InterviewTranscript";
 import { RecommendedEditCard } from "@/components/loovi/RecommendedEditCard";
+import { ConfusionClusterCard } from "@/components/loovi/ConfusionClusterCard";
+import { InterviewComposer } from "@/components/loovi/InterviewComposer";
 import { DEMO_REACTION_SESSION } from "@/lib/mock/insight";
 
 const REACTION_HARNESS = {
@@ -41,6 +44,7 @@ export const Route = createFileRoute("/insight")({
 function InsightRoute() {
   const session = DEMO_REACTION_SESSION;
   const [currentT, setCurrentT] = useState(14);
+  const [activeClusterId, setActiveClusterId] = useState<string | null>("cl1");
 
   const sortedComments = useMemo(
     () => [...session.comments].sort((a, b) => a.t - b.t),
@@ -61,9 +65,19 @@ function InsightRoute() {
         <section className="flex min-w-0 flex-col overflow-y-auto px-6 py-8 lg:px-10">
           <div className="mx-auto flex w-full max-w-5xl flex-col gap-8">
             <header className="flex flex-col gap-2">
-              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-subtle-foreground">
-                Stage 8 · Reaction lab
-              </span>
+              <div className="flex items-center justify-between gap-3">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-subtle-foreground">
+                  Stage 8 · Reaction lab
+                </span>
+                <Link
+                  to="/insight/live"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground transition-colors hover:border-success/50 hover:text-foreground"
+                >
+                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-sm bg-success" />
+                  <Radio className="h-3 w-3" strokeWidth={1.75} />
+                  Live capture
+                </Link>
+              </div>
               <h1 className="text-2xl font-semibold tracking-tight text-foreground">
                 What viewers actually felt
               </h1>
@@ -90,6 +104,41 @@ function InsightRoute() {
                 <Metric label="Edits suggested" value={editsCount.toString()} />
               </div>
             </div>
+
+            {/* Diagnosable clusters — bridge from raw signal to follow-up. */}
+            <Section
+              eyebrow={`${session.clusters.length} clusters`}
+              title="What's worth asking about"
+              description="Each cluster aggregates comments, retention deltas, and replays around a single moment. Click to seek; draft a follow-up question to send to the cohort that surfaced it."
+            >
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+                {session.clusters.map((c) => (
+                  <ConfusionClusterCard
+                    key={c.id}
+                    cluster={c}
+                    active={c.id === activeClusterId || Math.abs(c.t - currentT) <= c.windowSec}
+                    onSeek={(t) => {
+                      setCurrentT(t);
+                      setActiveClusterId(c.id);
+                    }}
+                    onDraftQuestion={() => setActiveClusterId(c.id)}
+                  />
+                ))}
+              </div>
+            </Section>
+
+            {/* AI interview composer — the question queue with provenance. */}
+            <Section
+              eyebrow={`${session.questionQueue.length} questions`}
+              title="AI interview composer"
+              description="The AI drafts questions from clusters. Approve before they're sent to the target cohort. Every question cites the cluster and evidence behind it."
+            >
+              <InterviewComposer
+                questions={session.questionQueue}
+                clusters={session.clusters}
+                onSeek={setCurrentT}
+              />
+            </Section>
 
             {/* Two-column: comments | interview */}
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
