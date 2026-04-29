@@ -1,0 +1,23 @@
+{
+  "name": "loovi",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI video growth studio and closed-loop creative experiment harness.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "echo \"TODO: start web, api, and worker\"",
+    "build": "echo \"TODO: build workspaces\"",
+    "test": "echo \"TODO: run workspace tests\"",
+    "lint": "echo \"TODO: run workspace lint\""
+  },
+  "keywords": [
+    "ai-video",
+    "youtube",
+    "creative-ops",
+    "experiment-harness"
+  ],
+  "license": "UNLICENSED"
+}

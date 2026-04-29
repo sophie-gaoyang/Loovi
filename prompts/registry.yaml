@@ -1,0 +1,72 @@
+# Prompt registry for Loovi.
+# Each prompt should declare its input artifacts, output schema, model policy, and eval gates.
+
+prompts:
+  - id: growth_diagnosis
+    path: planning/channel_analysis_assistant.md
+    version: v0
+    inputs:
+      - channel_snapshot
+      - creator_memory
+    output_schema: growth_diagnosis
+    evals:
+      - schema_validity
+      - strategy_gate
+
+  - id: scene_graph_generator
+    path: storyboard/scene_graph_generator.md
+    version: v0
+    inputs:
+      - video_brief
+      - creative_memory
+    output_schema: scene_graph
+    evals:
+      - schema_validity
+      - scene_gate
+
+  - id: viewer_reaction_synthesis
+    path: interview/reaction_interview.md
+    version: v0
+    inputs:
+      - reaction_capture
+      - interview_transcript
+      - scene_graph
+    output_schema: viewer_research_report
+    evals:
+      - schema_validity
+      - insight_quality
+
+  - id: product_video_narration
+    path: narration/product_video_narration.md
+    version: v0
+    inputs:
+      - source_video_frames
+      - source_facts
+      - narration_instructions
+    output_schema: narration_text
+    evals:
+      - narration_length
+      - voice_readability
+
+  - id: voice_selection
+    path: narration/voice_selection.md
+    version: v0
+    inputs:
+      - voice_catalog
+      - narration_text
+      - source_facts
+    output_schema: voice_recommendation
+    evals:
+      - schema_validity
+
+  - id: youtube_metadata
+    path: packaging/youtube_metadata.md
+    version: v0
+    inputs:
+      - scene_graph
+      - channel_context
+    output_schema: youtube_package
+    evals:
+      - schema_validity
+      - packaging_gate
+

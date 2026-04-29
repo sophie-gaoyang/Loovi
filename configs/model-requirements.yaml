@@ -1,0 +1,121 @@
+# Loovi model/API requirements and routing policy.
+# This is documentation-first config. Provider adapters should eventually load this policy.
+
+principles:
+  - Only packages/model-gateway may call external AI provider SDKs or REST APIs.
+  - apps/web must never call AI providers directly.
+  - services may request model work through model-gateway, but should not own provider clients.
+  - Mock/static data should be used in frontend demos, tests, examples, and Lovable-generated UI.
+
+tiers:
+  must_have_mvp:
+    - GEMINI_API_KEY
+    - DATABASE_URL
+    - REDIS_URL
+    - OBJECT_STORAGE_BUCKET
+  best_have_mvp:
+    - OPENAI_API_KEY
+    - ELEVENLABS_API_KEY
+    - YOUTUBE_API_KEY
+  later_optional:
+    - RUNWAY_API_KEY
+    - KLING_API_KEY
+
+tasks:
+  growth_diagnosis:
+    service: services/content-intelligence
+    prompt: prompts/planning/channel_analysis_assistant.md
+    provider: gemini
+    model: gemini-2.5-flash
+    key: GEMINI_API_KEY
+    required_for_mvp: true
+    fallback: mock_from_channel_json
+
+  scene_graph_generation:
+    service: services/creative-planning
+    prompt: prompts/storyboard/scene_graph_generator.md
+    provider: gemini
+    model: gemini-2.5-flash
+    key: GEMINI_API_KEY
+    required_for_mvp: true
+    fallback: preset_scene_templates
+
+  translation:
+    service: services/media-generation
+    provider: gemini
+    model: gemini-2.5-flash
+    key: GEMINI_API_KEY
+    required_for_mvp: true
+    fallback: disabled_or_manual_text
+
+  youtube_packaging:
+    service: services/youtube-growth
+    prompt: prompts/packaging/youtube_metadata.md
+    provider: gemini
+    model: gemini-2.5-flash
+    key: GEMINI_API_KEY
+    required_for_mvp: true
+    fallback: preset_packaging_examples
+
+  image_generation:
+    service: services/media-generation
+    provider: gemini
+    model: gemini-2.5-flash-image
+    quality_model: gemini-3-pro-image-preview
+    key: GEMINI_API_KEY
+    required_for_mvp: true
+    fallback: placeholder_asset_cards
+
+  tts:
+    service: services/media-generation
+    provider: gemini
+    model: gemini-2.5-flash-preview-tts
+    best_quality_provider: elevenlabs
+    best_quality_model: eleven_v3
+    key: GEMINI_API_KEY
+    best_quality_key: ELEVENLABS_API_KEY
+    required_for_mvp: true
+    fallback: text_only_narration
+
+  reaction_visual_analysis:
+    service: services/reaction-lab
+    provider: openai
+    model: gpt-5-nano
+    key: OPENAI_API_KEY
+    required_for_mvp: false
+    fallback: interview_only_research
+
+  reaction_interview_synthesis:
+    service: services/reaction-lab
+    prompt: prompts/interview/reaction_interview.md
+    provider: openai
+    model: gpt-5-nano
+    key: OPENAI_API_KEY
+    required_for_mvp: false
+    fallback: gemini_text_synthesis
+
+  video_generation:
+    service: services/media-generation
+    provider: runway
+    models:
+      - gen4_turbo
+      - gen4.5
+      - veo3.1_fast
+    key: RUNWAY_API_KEY
+    required_for_mvp: false
+    fallback: image_plus_narration_video
+
+  kling_prompt_export:
+    service: services/creative-planning
+    provider: none
+    key: none
+    required_for_mvp: false
+    fallback: prompt_export_only
+
+  youtube_data_api:
+    service: services/ingestion
+    provider: youtube
+    key: YOUTUBE_API_KEY
+    required_for_mvp: false
+    fallback: uploaded_channel_json_or_yt_dlp
+

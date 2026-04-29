@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+.venv/
+venv/
+__pycache__/
+
+# Environment
+.env
+.env.local
+env/.env
+
+# Build outputs
+dist/
+build/
+.next/
+coverage/
+
+# Generated media and local run outputs
+data/projects/
+data/assets/
+*.mp4
+*.mp3
+*.wav
+*.png
+*.jpg
+*.jpeg
+*.webp
+
+# OS / editor
+.DS_Store
+.cursor/
+
+# Office / temp
+~$*

@@ -1,0 +1,4 @@
+# Python dependencies are reserved for media processing, legacy migration,
+# and tooling that is better served by Python.
+#
+# Add concrete dependencies when the first Python service is implemented.
