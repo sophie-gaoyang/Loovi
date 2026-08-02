@@ -68,7 +68,9 @@ export function GenerationStrategyPicker({
               </span>
             )}
             <span className="mt-auto flex w-full items-center justify-between gap-2 font-mono text-[10px] text-subtle-foreground">
-              <span className="truncate">{route.model}</span>
+              <span className="truncate">
+                {"provider" in route ? `${route.provider} · ${route.model}` : route.model}
+              </span>
               <span className="shrink-0 tabular-nums text-foreground">{cost}</span>
             </span>
           </button>

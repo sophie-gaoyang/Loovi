@@ -361,7 +361,7 @@ export const DEMO_MODEL_HEALTH: ModelHealthRow[] = [
   { stage: "Brief", model: "gpt-5 · brief-v6", evalScore: 0.88, latencyMs: 2_980, costUsd: 0.09, runs: 2 },
   { stage: "Scene graph", model: "claude-4.5 · scene-v3", evalScore: 0.84, latencyMs: 6_410, costUsd: 0.22, runs: 3 },
   { stage: "Media · image", model: "imagen-4 · still", evalScore: 0.79, latencyMs: 11_200, costUsd: 0.46, runs: 24 },
-  { stage: "Media · video", model: "veo-4 · short", evalScore: 0.81, latencyMs: 38_700, costUsd: 1.92, runs: 6 },
+  { stage: "Media · video", model: "seedance-2.5 · short", evalScore: 0.83, latencyMs: 36_200, costUsd: 1.74, runs: 6 },
   { stage: "Packaging", model: "gpt-5 · package-v7", evalScore: 0.93, latencyMs: 3_410, costUsd: 0.12, runs: 4 },
   { stage: "Reaction interview", model: "claude-4.5 · interview-v2", evalScore: 0.86, latencyMs: 5_220, costUsd: 0.31, runs: 1 },
 ];

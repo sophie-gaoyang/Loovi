@@ -97,8 +97,8 @@ const MODEL_SLOTS: ModelSlot[] = [
   },
   {
     stage: "Video",
-    current: "veo-4 · short",
-    alternatives: ["runway-gen4", "kling-2.0"],
+    current: "seedance-2.5 · short",
+    alternatives: ["kling-3.0", "kling-3.0-omni", "runway-gen-4.5", "veo-3.1", "pika-2.5"],
     pinned: false,
   },
   {

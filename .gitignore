@@ -42,6 +42,8 @@ data/assets/
 # Keep brand marks served from public/
 !public/**/*.png
 !apps/web/public/**/*.png
+# Keep product screenshots referenced by README
+!docs/screenshots/**/*.png
 
 # Wrangler / Cloudflare
 .wrangler/
