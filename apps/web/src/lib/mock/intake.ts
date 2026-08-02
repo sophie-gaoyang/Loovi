@@ -13,8 +13,8 @@ export interface ChannelSnapshot {
 }
 
 export const DEMO_CHANNEL: ChannelSnapshot = {
-  handle: "@quietlab",
-  name: "Quiet Lab",
+  handle: "@samplechannel",
+  name: "Sample channel",
   subscribers: "84.2K",
   niche: "Adult science explainers",
   baselineRetention: "41.1%",
@@ -41,9 +41,9 @@ export const DEMO_DIAGNOSIS: DiagnosisInsight[] = [
   {
     id: "o1",
     kind: "opportunity",
-    title: "Counter-intuitive physics is under-served on your channel",
+    title: "Visually iconic nature mysteries are under-served on your channel",
     evidence:
-      "Search interest +180% YoY in your niche; you've covered 0 in the last 6 months.",
+      "Search interest +180% YoY for glowing-ocean / bioluminescence topics; you've covered 0 in the last 6 months.",
   },
   {
     id: "r1",

@@ -65,7 +65,8 @@ export function InterviewComposer({
             AI interview · question queue
           </span>
           <span className="text-[13px] text-muted-foreground">
-            Each question cites the cluster that produced it. Humans approve before viewers see it.
+            Each question cites the cluster that produced it. Approve before viewers see it — that’s how
+        the interview stays useful, not noisy.
           </span>
         </div>
         <span className="font-mono text-[10px] tabular-nums text-subtle-foreground">

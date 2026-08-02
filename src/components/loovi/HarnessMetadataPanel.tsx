@@ -49,7 +49,7 @@ export function HarnessMetadataPanel({
     <aside
       aria-label="Harness metadata"
       className={cn(
-        "loovi-elevation flex h-full flex-col gap-4 border-l border-border bg-surface p-5",
+        "loovi-elevation flex h-full flex-col gap-4 overflow-y-auto border-l border-border bg-surface p-5 pb-24",
         className
       )}
     >

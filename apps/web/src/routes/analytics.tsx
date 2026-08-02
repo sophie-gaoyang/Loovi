@@ -1,155 +1,153 @@
-import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
-import { cn } from "@/lib/utils";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { ChevronRight } from "lucide-react";
 import { AppShell } from "@/components/loovi/AppShell";
-import { StageScaffold } from "@/components/loovi/StageScaffold";
-import { PerformanceMetricCard } from "@/components/loovi/PerformanceMetricCard";
+import { ResultVerdict } from "@/components/loovi/ResultVerdict";
+import { VideoPerformancePanel } from "@/components/loovi/VideoPerformancePanel";
+import { ResultImpactStrip } from "@/components/loovi/ResultImpactStrip";
+import { MetricPriorityList } from "@/components/loovi/MetricPriorityList";
+import { NextPlaybook } from "@/components/loovi/NextPlaybook";
+import { ABTestPlanCard } from "@/components/loovi/ABTestPlanCard";
 import { VariantOutcomeTable } from "@/components/loovi/VariantOutcomeTable";
 import { LearningLedger } from "@/components/loovi/LearningLedger";
 import { ModelHealthTable } from "@/components/loovi/ModelHealthTable";
 import {
-  DEMO_PERFORMANCE,
-  DEMO_VARIANTS,
+  DEMO_IMPACT,
   DEMO_LEARNINGS,
   DEMO_MODEL_HEALTH,
+  DEMO_NEXT_PLAYS,
+  DEMO_PERFORMANCE,
+  DEMO_PRIMARY_METRIC_ID,
+  DEMO_VARIANTS,
+  DEMO_VERDICT,
+  DEMO_VIDEO_PERFORMANCE,
+  metricsInReadOrder,
+  primaryMetric,
+  type NextPlay,
 } from "@/lib/mock/analytics";
+import { DEMO_AB_RESULT } from "@/lib/mock/packaging";
 
 export const Route = createFileRoute("/analytics")({
   head: () => ({
     meta: [
-      { title: "Loovi · Analytics" },
+      { title: "Loovi · Results" },
       {
         name: "description",
         content:
-          "Performance metrics, variant comparison, learning updates, and model health.",
+          "Quantitative results: video performance vs channel, Loovi value-add, funnel metrics, and ranked next moves.",
       },
-      { property: "og:title", content: "Loovi · Analytics" },
+      { property: "og:title", content: "Loovi · Results" },
     ],
   }),
   component: AnalyticsRoute,
 });
 
-function SectionHeader({
-  eyebrow,
-  title,
-  description,
-}: {
-  eyebrow: string;
-  title: string;
-  description: string;
-}) {
-  return (
-    <div className="flex flex-col gap-1">
-      <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-subtle-foreground">
-        {eyebrow}
-      </span>
-      <h2 className="text-xl font-semibold tracking-tight text-foreground">{title}</h2>
-      <p className="max-w-2xl text-[13px] text-muted-foreground">{description}</p>
-    </div>
-  );
-}
-
 function AnalyticsRoute() {
-  // §17.5 — first 48h predicts long-term outcome; default the time window to it.
-  // §17.2 — chip rail mirrors Studio's date-range chips.
-  const WINDOWS = ["First 48h", "7d", "28d", "90d", "Lifetime"] as const;
-  const [activeWindow, setActiveWindow] = useState<(typeof WINDOWS)[number]>("First 48h");
+  const navigate = useNavigate();
+  const primary = primaryMetric(DEMO_PERFORMANCE, DEMO_PRIMARY_METRIC_ID)!;
+  const ordered = metricsInReadOrder(DEMO_PERFORMANCE, DEMO_PRIMARY_METRIC_ID);
+  const topPlay = DEMO_NEXT_PLAYS.slice().sort((a, b) => a.priority - b.priority)[0];
+
+  function goPlay(play: NextPlay) {
+    if (play.search) {
+      navigate({ to: play.to, search: play.search });
+    } else {
+      navigate({ to: play.to });
+    }
+  }
 
   return (
     <AppShell
       nextMove={{
-        label: "Apply learnings to next project",
-        hint: "Seeds the next intake with approved learnings",
+        label: topPlay?.cta ?? "Start next project",
+        hint: topPlay?.title ?? "Seeds the next set-up with what this loop proved",
         shortcut: "⌘↵",
+        onClick: () => (topPlay ? goPlay(topPlay) : navigate({ to: "/intake" })),
       }}
     >
-      <StageScaffold
-        stageId="learning-update"
-        title="Close the loop"
-        description="What this experiment proved, what it taught, and how the system updates itself before the next one starts."
-        status="REVIEW"
-      >
-        <div className="flex flex-col gap-10">
-          {/* Time-window chip rail — §17.2 / §17.5 */}
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-subtle-foreground">
-              Window
-            </span>
-            {WINDOWS.map((w) => {
-              const active = w === activeWindow;
-              return (
-                <button
-                  key={w}
-                  type="button"
-                  onClick={() => setActiveWindow(w)}
-                  aria-pressed={active}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-[11px] tabular-nums transition-colors",
-                    active
-                      ? "border-primary/50 bg-primary/10 text-foreground"
-                      : "border-border bg-background text-muted-foreground hover:border-border-strong hover:text-foreground",
-                  )}
-                >
-                  {w === "First 48h" && (
-                    <span aria-hidden="true" className="h-1.5 w-1.5 rounded-sm bg-success" />
-                  )}
-                  {w}
-                </button>
-              );
-            })}
-            <span className="ml-1 font-mono text-[10px] text-subtle-foreground">
-              · first-48h is the leading indicator
-            </span>
-          </div>
+      <section className="mx-auto flex w-full max-w-3xl flex-col gap-10 px-6 pb-28 pt-8 lg:px-10">
+        <ResultVerdict
+          kind={DEMO_VERDICT.kind}
+          headline={DEMO_VERDICT.headline}
+          summary={DEMO_VERDICT.summary}
+          windowLabel={DEMO_VERDICT.windowLabel}
+          assumption={DEMO_VERDICT.assumption}
+          primary={primary}
+        />
 
-          {/* Performance */}
-          <section className="flex flex-col gap-4">
-            <SectionHeader
-              eyebrow="Performance · vs. predicted vs. baseline"
-              title="What actually happened"
-              description="Each card compares the channel baseline, the system's prediction at packaging time, and the actual measured outcome. The predicted-vs-actual delta is what calibrates future predictions."
-            />
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {DEMO_PERFORMANCE.map((m) => (
-                <PerformanceMetricCard key={m.label} metric={m} />
-              ))}
+        <VideoPerformancePanel performance={DEMO_VIDEO_PERFORMANCE} />
+
+        <ResultImpactStrip items={DEMO_IMPACT} footnote={DEMO_VERDICT.assumption} />
+
+        <MetricPriorityList metrics={ordered} primaryId={DEMO_PRIMARY_METRIC_ID} />
+
+        <NextPlaybook plays={DEMO_NEXT_PLAYS} onPrimary={goPlay} />
+
+        <div className="flex flex-col gap-2">
+          <Disclosure
+            label="Packaging A/B outcome"
+            hint="Your pick won · full story"
+          >
+            <div className="flex flex-col gap-3">
+              <p className="text-[13px] text-muted-foreground">
+                Planned on Titles &amp; thumbs — here’s how it resolved after publish.
+              </p>
+              <ABTestPlanCard plan={DEMO_AB_RESULT} />
+              <details className="rounded-lg border border-border bg-background/40">
+                <summary className="cursor-pointer list-none px-3 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-subtle-foreground hover:text-foreground">
+                  Impression numbers
+                </summary>
+                <div className="border-t border-border px-3 py-3">
+                  <VariantOutcomeTable
+                    variants={DEMO_VARIANTS}
+                    decisionRule="Win at +1pp CTR · both CTR and AVD hold · ≥25k impressions"
+                  />
+                </div>
+              </details>
             </div>
-          </section>
+          </Disclosure>
 
-          {/* Variant comparison */}
-          <section className="flex flex-col gap-4">
-            <SectionHeader
-              eyebrow="A/B variants"
-              title="Which packaging won, and why"
-              description="Resolved by the decision rule set at packaging time — not by raw CTR. The decision note explains the call in plain English."
-            />
-            <VariantOutcomeTable
-              variants={DEMO_VARIANTS}
-              decisionRule="Win at +1pp CTR · 95% conf · ≥10h"
-            />
-          </section>
-
-          {/* Learning ledger */}
-          <section className="flex flex-col gap-4">
-            <SectionHeader
-              eyebrow="Channel memory · update"
-              title="What the system learned this loop"
-              description="Typed memory updates with provenance, confidence, and decay. Approved entries flow into the next intake; rules in review wait for you."
-            />
+          <Disclosure
+            label="Save learnings to memory"
+            hint={`${DEMO_LEARNINGS.filter((l) => l.status === "REVIEW").length} need review`}
+          >
             <LearningLedger entries={DEMO_LEARNINGS} />
-          </section>
+          </Disclosure>
 
-          {/* Model health */}
-          <section className="flex flex-col gap-4">
-            <SectionHeader
-              eyebrow="Model health"
-              title="How the loop ran under the hood"
-              description="Per-stage eval scores, latency, and cost. Use this to decide which model slot to swap before the next experiment."
-            />
+          <Disclosure label="How this loop ran" hint="Model health · power users">
             <ModelHealthTable rows={DEMO_MODEL_HEALTH} />
-          </section>
+          </Disclosure>
         </div>
-      </StageScaffold>
+
+        <p className="text-[13px] text-muted-foreground">
+          Viewer test finds <span className="text-foreground">where and why</span> people struggle.
+          Results shows <span className="text-foreground">how the publish scored</span> — and what
+          to compound on the next upload.
+        </p>
+      </section>
     </AppShell>
+  );
+}
+
+function Disclosure({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <details className="group/row rounded-lg border border-border bg-surface/60">
+      <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 transition-colors hover:bg-surface-hover">
+        <ChevronRight
+          className="h-3.5 w-3.5 shrink-0 text-subtle-foreground transition-transform group-open/row:rotate-90"
+          strokeWidth={2}
+        />
+        <span className="flex-1 text-[13px] text-foreground">{label}</span>
+        <span className="font-mono text-[10px] text-subtle-foreground">{hint}</span>
+      </summary>
+      <div className="border-t border-border px-4 py-4">{children}</div>
+    </details>
   );
 }

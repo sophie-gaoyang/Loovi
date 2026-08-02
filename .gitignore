@@ -39,6 +39,9 @@ data/assets/
 *.jpg
 *.jpeg
 *.webp
+# Keep brand marks served from public/
+!public/**/*.png
+!apps/web/public/**/*.png
 
 # Wrangler / Cloudflare
 .wrangler/

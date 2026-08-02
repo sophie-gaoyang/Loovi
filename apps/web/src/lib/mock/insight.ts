@@ -176,7 +176,7 @@ function buildSamples(durationSec: number): ReactionSample[] {
 const DURATION = 60;
 
 export const DEMO_REACTION_SESSION: ReactionSession = {
-  videoTitle: "Why a coin and a feather fall at the same speed",
+  videoTitle: "Why some oceans glow blue at night",
   durationSec: DURATION,
   sampleCount: 184,
   samples: buildSamples(DURATION),
@@ -184,14 +184,14 @@ export const DEMO_REACTION_SESSION: ReactionSession = {
     { t: 14, kind: "drop", label: "Retention dip · -8pt" },
     { t: 16, kind: "confusion", label: "Confusion cluster · 23 comments" },
     { t: 27, kind: "spike", label: "Replay spike · +5pt" },
-    { t: 41, kind: "delight", label: "Apollo footage · positive sentiment" },
+    { t: 41, kind: "delight", label: "Aerial coastline · positive sentiment" },
   ],
   comments: [
     {
       id: "c1",
       t: 14,
       author: "@mira_k",
-      body: "Wait, isn't it because the feather is lighter though?",
+      body: "Wait, isn't that just the moon reflecting?",
       sentiment: "confused",
       upvotes: 184,
       intent: "confusion",
@@ -201,7 +201,7 @@ export const DEMO_REACTION_SESSION: ReactionSession = {
       id: "c2",
       t: 15,
       author: "@dustin",
-      body: "lost me at 'air resistance' — can you say it slower",
+      body: "lost me at 'plankton' — show them, don't just say it",
       sentiment: "confused",
       upvotes: 92,
       intent: "confusion",
@@ -221,7 +221,7 @@ export const DEMO_REACTION_SESSION: ReactionSession = {
       id: "c4",
       t: 41,
       author: "@hellofred",
-      body: "the apollo cut is everything",
+      body: "the aerial shot is everything",
       sentiment: "positive",
       upvotes: 421,
       intent: "praise",
@@ -260,19 +260,19 @@ export const DEMO_REACTION_SESSION: ReactionSession = {
       id: "t4",
       speaker: "viewer",
       anchorT: 15,
-      text: "Honestly, I thought you skipped the reason. You said 'air resistance' and moved on. I wanted to see it, not hear the word.",
+      text: "Honestly, I thought you skipped the reason. You said 'plankton' and moved on. I wanted to see them glow, not hear the word.",
     },
     {
       id: "t5",
       speaker: "ai",
       anchorT: 27,
-      text: "Thanks. At 0:27 there's a replay spike — viewers come back to the vacuum chamber moment. Does that line up with what worked for you?",
+      text: "Thanks. At 0:27 there's a replay spike — viewers come back to the glowing footprint. Does that line up with what worked for you?",
     },
     {
       id: "t6",
       speaker: "viewer",
       anchorT: 27,
-      text: "Definitely. Seeing the feather fall straight down was the 'oh' moment. I'd lead with that.",
+      text: "Definitely. Seeing the footprint light up was the 'oh' moment. I'd lead with that.",
     },
     {
       id: "t7",
@@ -284,7 +284,7 @@ export const DEMO_REACTION_SESSION: ReactionSession = {
       id: "t8",
       speaker: "viewer",
       anchorT: 50,
-      text: "A callback. End on the coin and feather, no narration.",
+      text: "A callback. End on the fading blue wave, no narration.",
     },
   ],
   edits: [
@@ -292,14 +292,14 @@ export const DEMO_REACTION_SESSION: ReactionSession = {
       id: "e1",
       sceneId: "s3",
       sceneIndex: 3,
-      sceneTitle: "What most people guess",
+      sceneTitle: "The guess",
       anchorT: 14,
-      action: "Replace voiceover with a 2s visual of air pushing the feather",
+      action: "Replace voiceover with a 2s macro of glowing plankton",
       rationale:
-        "Viewers don't reject the explanation — they reject hearing it without seeing it. Showing air resistance directly should close the confusion gap before it forms.",
+        "Viewers don't reject the explanation — they reject hearing it without seeing it. Showing the plankton glow directly should close the confusion gap before it forms.",
       evidence: [
-        "@mira_k · 0:14 · \"Wait, isn't it because the feather is lighter though?\"",
-        "Interview · 0:15 · \"You said 'air resistance' and moved on. I wanted to see it.\"",
+        '@mira_k · 0:14 · "Wait, isn\'t that just the moon reflecting?"',
+        "Interview · 0:15 · \"You said 'plankton' and moved on. I wanted to see them glow.\"",
       ],
       predictedLift: 0.06,
       status: "REVIEW",
@@ -310,12 +310,12 @@ export const DEMO_REACTION_SESSION: ReactionSession = {
       sceneIndex: 4,
       sceneTitle: "The reveal",
       anchorT: 27,
-      action: "Open scene with the vacuum chamber close-up; delay the title card",
+      action: "Open scene with the glowing footprint; delay the title card",
       rationale:
-        "The replay spike concentrates on the feather falling straight down. Leading with that beat reuses what already pulled viewers back.",
+        "The replay spike concentrates on the glowing footprint. Leading with that beat reuses what already pulled viewers back.",
       evidence: [
-        "@nora.p · 0:27 · \"rewatched the reveal three times. so clean.\"",
-        "Interview · 0:27 · \"I'd lead with the feather falling straight down.\"",
+        '@nora.p · 0:27 · "rewatched the reveal three times. so clean."',
+        'Interview · 0:27 · "I\'d lead with the footprint lighting up."',
       ],
       predictedLift: 0.04,
       status: "REVIEW",
@@ -326,12 +326,12 @@ export const DEMO_REACTION_SESSION: ReactionSession = {
       sceneIndex: 6,
       sceneTitle: "The close",
       anchorT: 50,
-      action: "Replace narrated outro with a silent 4s callback to the opening drop",
+      action: "Replace narrated outro with a silent 4s callback to the opening shore",
       rationale:
         "Two viewers describe the close as abrupt; the interviewee asked for a callback with no narration. A silent return to the opener resolves the loop without adding length.",
       evidence: [
-        "@ravi.m · 0:50 · \"ending felt abrupt. wanted one more beat.\"",
-        "Interview · 0:50 · \"End on the coin and feather, no narration.\"",
+        '@ravi.m · 0:50 · "ending felt abrupt. wanted one more beat."',
+        'Interview · 0:50 · "End on the fading blue wave, no narration."',
       ],
       predictedLift: 0.03,
       status: "GENERATED",
@@ -345,7 +345,7 @@ export const DEMO_REACTION_SESSION: ReactionSession = {
       windowSec: 4,
       label: "Confusion · 0:14",
       summary:
-        "Non-sub mobile viewers ask the same question after the term \"air resistance\" lands without a visual.",
+        'Non-sub mobile viewers ask the same question after the term "plankton" lands without a visual.',
       evidence: { comments: 23, retentionDeltaPp: -8, interviewMentions: 2 },
       topCohorts: ["non-subs", "mobile"],
       confidence: 0.84,
@@ -357,8 +357,7 @@ export const DEMO_REACTION_SESSION: ReactionSession = {
       t: 27,
       windowSec: 5,
       label: "Replay spike · 0:27",
-      summary:
-        "Subscribers rewatch the vacuum-chamber reveal 3.1× the channel baseline.",
+      summary: "Subscribers rewatch the glowing-footprint reveal 3.1× the channel baseline.",
       evidence: { comments: 11, retentionDeltaPp: 5, interviewMentions: 1 },
       topCohorts: ["subscribers", "desktop"],
       confidence: 0.78,
@@ -384,9 +383,9 @@ export const DEMO_REACTION_SESSION: ReactionSession = {
       clusterId: "cl1",
       anchorT: 14,
       hypothesis:
-        "Confusion is caused by hearing the term \"air resistance\" without seeing it act on the feather.",
+        'Confusion is caused by hearing the term "plankton" without seeing the living light.',
       question:
-        "At 0:14, what made you stop or rewind? Did you want to see the air pushing the feather rather than hear the term?",
+        "At 0:14, what made you stop or rewind? Did you want to see the plankton glow rather than hear the term?",
       targetCohort: "non-subs",
       status: "draft",
     },
@@ -397,7 +396,7 @@ export const DEMO_REACTION_SESSION: ReactionSession = {
       hypothesis:
         "The narrated outro reads as abrupt; viewers want a callback to the opener with no narration.",
       question:
-        "The close at 0:50 — would a silent return to the opening drop feel better than the narrated outro? If yes, would you also want a beat of silence first?",
+        "The close at 0:50 — would a silent return to the opening shore feel better than the narrated outro? If yes, would you also want a beat of silence first?",
       targetCohort: "first-48h",
       status: "approved",
       invited: 80,
@@ -407,9 +406,9 @@ export const DEMO_REACTION_SESSION: ReactionSession = {
       clusterId: "cl2",
       anchorT: 27,
       hypothesis:
-        "Subscribers replay the vacuum-chamber moment because the reveal is the payoff; leading with it should lift retention before the dip.",
+        "Subscribers replay the glowing footprint because the reveal is the payoff; leading with it should lift retention before the dip.",
       question:
-        "You came back to the vacuum-chamber moment at 0:27. If the video opened on that beat instead, would the rest still feel necessary?",
+        "You came back to the glowing footprint at 0:27. If the video opened on that beat instead, would the rest still feel necessary?",
       targetCohort: "subscribers",
       status: "sent",
       invited: 120,
@@ -423,4 +422,65 @@ export function fmtTime(sec: number): string {
   const m = Math.floor(sec / 60);
   const s = Math.floor(sec % 60);
   return `${m}:${s.toString().padStart(2, "0")}`;
+}
+
+export type TriageDecision = "open" | "approved" | "skipped";
+
+/** Link an edit to a cluster by shared timeline window. */
+export function editForCluster(
+  session: ReactionSession,
+  cluster: ReactionCluster,
+): RecommendedEdit | undefined {
+  return session.edits.find((e) => Math.abs(e.anchorT - cluster.t) <= cluster.windowSec);
+}
+
+/**
+ * Rank clusters for triage: confusion/drop first (hurts the video), then
+ * replay opportunities, then delight. Within a band, bigger retention swings
+ * and more evidence rise.
+ */
+export function rankClusters(clusters: ReactionCluster[]): ReactionCluster[] {
+  const band = (kind: ReactionCluster["kind"]) => {
+    if (kind === "confusion" || kind === "drop") return 0;
+    if (kind === "replay") return 1;
+    return 2;
+  };
+  const severity = (c: ReactionCluster) =>
+    Math.abs(c.evidence.retentionDeltaPp) * c.confidence + c.evidence.comments * 0.15;
+
+  return [...clusters].sort((a, b) => {
+    const bandDiff = band(a.kind) - band(b.kind);
+    if (bandDiff !== 0) return bandDiff;
+    return severity(b) - severity(a);
+  });
+}
+
+export function commentsNear(
+  session: ReactionSession,
+  cluster: ReactionCluster,
+): AnchoredComment[] {
+  return session.comments.filter((c) => Math.abs(c.t - cluster.t) <= cluster.windowSec);
+}
+
+export function transcriptNear(
+  session: ReactionSession,
+  cluster: ReactionCluster,
+): InterviewTurn[] {
+  return session.transcript.filter(
+    (t) => t.anchorT != null && Math.abs(t.anchorT - cluster.t) <= cluster.windowSec + 2,
+  );
+}
+
+/** Predicted retention lift if every approved edit ships. */
+export function approvedLiftPt(
+  session: ReactionSession,
+  decisions: Record<string, TriageDecision>,
+): number {
+  let sum = 0;
+  for (const cluster of session.clusters) {
+    if (decisions[cluster.id] !== "approved") continue;
+    const edit = editForCluster(session, cluster);
+    if (edit) sum += edit.predictedLift * 100;
+  }
+  return sum;
 }

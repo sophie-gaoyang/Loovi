@@ -60,6 +60,19 @@ This repo is prepared for Lovable-based frontend generation.
 - Generate frontend code inside `apps/web/`.
 - Keep backend, worker, harness packages, services, prompts, and skills unchanged unless explicitly requested.
 
+## Run locally (UI)
+
+From the repo root:
+
+```bash
+npm install
+npm run dev
+```
+
+Then open **`http://127.0.0.1:8080/`** (or **`http://localhost:8080/`**). The dev server must stay running in a terminal; if you stop it, the browser will show “can’t connect to the server.”
+
+**New users:** open **`/guide`** (or click **2–3 min guide** / sidebar **Guide**, or press **?** for page Help) for a 2–3 minute first-value walkthrough.
+
 ## Development
 
 This repo is intentionally scaffold-first. Implement packages from the center outward:

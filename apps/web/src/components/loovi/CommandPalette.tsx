@@ -20,26 +20,22 @@ import { useNavigate } from "@tanstack/react-router";
 import {
   Search,
   CornerDownLeft,
-  Inbox,
-  Workflow,
-  Package,
-  Eye,
-  Gauge,
-  Brain,
-  Settings,
   Sparkles,
   PlayCircle,
   CheckCheck,
+  CircleHelp,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { LOOP_STAGES } from "@/lib/loop/stages";
+import { HOME, HOME_NAV, PROJECT_NAV, SUPPORT_NAV } from "@/lib/navigation";
+import { openHelp } from "@/lib/help";
 
 interface PaletteItem {
   id: string;
   label: string;
   hint?: string;
-  group: "Go to" | "Loop stages" | "Actions";
+  group: "Go to" | "Steps in a project" | "Actions";
   icon: LucideIcon;
   shortcut?: string;
   run: (nav: ReturnType<typeof useNavigate>) => void;
@@ -57,30 +53,72 @@ export function CommandPalette() {
 
   const items = useMemo<PaletteItem[]>(
     () => [
-      // Go to — top-level
-      { id: "go-dash",     label: "Dashboard",          group: "Go to", icon: Workflow, shortcut: "G H", run: (n) => n({ to: "/" }) },
-      { id: "go-intake",   label: "Intake",             group: "Go to", icon: Inbox,    shortcut: "G I", run: (n) => n({ to: "/intake" }) },
-      { id: "go-ws",       label: "Workspace",          group: "Go to", icon: Workflow, shortcut: "G W", run: (n) => n({ to: "/workspace" }) },
-      { id: "go-pkg",      label: "Packaging",          group: "Go to", icon: Package,  shortcut: "G P", run: (n) => n({ to: "/packaging" }) },
-      { id: "go-insight",  label: "Insight",            group: "Go to", icon: Eye,      shortcut: "G N", run: (n) => n({ to: "/insight" }) },
-      { id: "go-analytics",label: "Analytics",          group: "Go to", icon: Gauge,    shortcut: "G A", run: (n) => n({ to: "/analytics" }) },
-      { id: "go-memory",   label: "Channel memory",     group: "Go to", icon: Brain,    shortcut: "G M", run: (n) => n({ to: "/memory" }) },
-      { id: "go-settings", label: "Settings",           group: "Go to", icon: Settings, shortcut: "G ,", run: (n) => n({ to: "/settings" }) },
+      // Go to — pages, labelled the same way the sidebar labels them
+      {
+        id: "go-home",
+        label: HOME.label,
+        hint: HOME.description,
+        group: "Go to",
+        icon: HOME_NAV.icon,
+        shortcut: "G H",
+        run: (n) => n({ to: HOME.path }),
+      },
+      ...[...PROJECT_NAV, ...SUPPORT_NAV].map<PaletteItem>((item) => ({
+        id: `go-${item.to}`,
+        label: item.label,
+        hint: item.hint,
+        group: "Go to",
+        icon: item.icon,
+        run: (n) => n({ to: item.to }),
+      })),
 
-      // Loop stages — jump to any stage by its label
+      // Steps — jump straight to one of the nine production steps
       ...LOOP_STAGES.map<PaletteItem>((s) => ({
         id: `stage-${s.id}`,
-        label: `Stage ${s.index} · ${s.label}`,
+        label: `Step ${s.index} · ${s.label}`,
         hint: s.description,
-        group: "Loop stages",
+        group: "Steps in a project",
         icon: s.icon,
         run: (n) => n({ to: s.route }),
       })),
 
       // Actions
-      { id: "act-new",      label: "Start new experiment",        group: "Actions", icon: Sparkles,   shortcut: "N",   run: (n) => n({ to: "/intake" }) },
-      { id: "act-resume",   label: "Resume current project",      group: "Actions", icon: PlayCircle, shortcut: "⌘↵", run: (n) => n({ to: "/workspace" }) },
-      { id: "act-approve",  label: "Approve current artifact",    group: "Actions", icon: CheckCheck, shortcut: "A",  run: () => { /* no-op in mock */ } },
+      {
+        id: "act-new",
+        label: "Start a new project",
+        group: "Actions",
+        icon: Sparkles,
+        shortcut: "N",
+        run: (n) => n({ to: "/intake" }),
+      },
+      {
+        id: "act-resume",
+        label: "Continue current project",
+        group: "Actions",
+        icon: PlayCircle,
+        shortcut: "⌘↵",
+        run: (n) => n({ to: "/workspace" }),
+      },
+      {
+        id: "act-help",
+        label: "Help for this page",
+        group: "Actions",
+        icon: CircleHelp,
+        shortcut: "?",
+        run: () => {
+          openHelp();
+        },
+      },
+      {
+        id: "act-approve",
+        label: "Approve current artifact",
+        group: "Actions",
+        icon: CheckCheck,
+        shortcut: "A",
+        run: () => {
+          /* no-op in mock */
+        },
+      },
     ],
     [],
   );
@@ -152,9 +190,7 @@ export function CommandPalette() {
   // Scroll active row into view.
   useEffect(() => {
     if (!open) return;
-    const el = listRef.current?.querySelector<HTMLElement>(
-      `[data-palette-index="${activeIndex}"]`,
-    );
+    const el = listRef.current?.querySelector<HTMLElement>(`[data-palette-index="${activeIndex}"]`);
     el?.scrollIntoView({ block: "nearest" });
   }, [activeIndex, open]);
 

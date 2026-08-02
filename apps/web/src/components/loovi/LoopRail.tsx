@@ -8,14 +8,10 @@
  * - Pulse only on the actively-running stage.
  */
 import { useEffect, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
-import {
-  LOOP_STAGES,
-  type LoopStage,
-  type StageId,
-} from "@/lib/loop/stages";
+import { LOOP_STAGES, type LoopStage, type StageId } from "@/lib/loop/stages";
 import type { ProjectStageState } from "@/lib/mock/project";
 
 interface LoopRailProps {
@@ -51,6 +47,16 @@ function useRailCollapsed(anyApproved: boolean) {
   }
 
   return { collapsed, toggle };
+}
+
+function useRouterMatchesAStage(stages: LoopStage[], readOnly: boolean) {
+  const { location } = useRouterState();
+  if (readOnly) return false;
+  return stages.some((stage) => {
+    if (!location.pathname.startsWith(stage.route)) return false;
+    if (!stage.routeSearch) return true;
+    return (location.search as { stage?: string }).stage === stage.routeSearch.stage;
+  });
 }
 
 function stateClasses(state: ProjectStageState, isCurrent: boolean) {
@@ -112,33 +118,33 @@ export function LoopRail({
                   className={cn(
                     "h-1.5 flex-1 rounded-full",
                     trackClasses(st),
-                    stage.id === currentStage && "h-2"
+                    stage.id === currentStage && "h-2",
                   )}
                 />
               );
             })}
           </div>
         ) : (
-        <button
-          type="button"
-          onClick={toggle}
-          aria-label="Expand loop rail"
-          className="flex w-full items-center gap-[3px] py-2 text-left"
-        >
-          {LOOP_STAGES.map((stage) => {
-            const st = getState(stage.id);
-            return (
-              <span
-                key={stage.id}
-                className={cn(
-                  "h-1.5 flex-1 rounded-full transition-all",
-                  trackClasses(st),
-                  stage.id === currentStage && "h-2"
-                )}
-              />
-            );
-          })}
-        </button>
+          <button
+            type="button"
+            onClick={toggle}
+            aria-label="Expand loop rail"
+            className="flex w-full items-center gap-[3px] py-2 text-left"
+          >
+            {LOOP_STAGES.map((stage) => {
+              const st = getState(stage.id);
+              return (
+                <span
+                  key={stage.id}
+                  className={cn(
+                    "h-1.5 flex-1 rounded-full transition-all",
+                    trackClasses(st),
+                    stage.id === currentStage && "h-2",
+                  )}
+                />
+              );
+            })}
+          </button>
         )
       ) : (
         <ExpandedRail
@@ -166,8 +172,13 @@ function ExpandedRail({
   onCollapse: () => void;
   readOnly: boolean;
 }) {
+  // The router marks the stage whose URL you are on. When the URL carries no
+  // sub-step (bare /workspace), nothing matches — then fall back to the stage
+  // the project is on, so the rail always names exactly one "you are here".
+  const routerMarksAStage = useRouterMatchesAStage(stages, readOnly);
+
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex min-w-0 items-center gap-1.5">
       {stages.map((stage, i) => {
         const st = getState(stage.id);
         const isCurrent = stage.id === currentStage;
@@ -177,7 +188,7 @@ function ExpandedRail({
             <span
               className={cn(
                 "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full",
-                stateClasses(st, isCurrent)
+                stateClasses(st, isCurrent),
               )}
             >
               {st === "approved" ? (
@@ -189,12 +200,16 @@ function ExpandedRail({
             <span
               className={cn(
                 "truncate font-mono text-[10px] uppercase tracking-[0.08em] transition-colors",
+                // Nine labels never fit the header, and truncating all of them
+                // to three letters helps nobody. Name the stage you are on;
+                // the rest are icons with a tooltip.
+                isCurrent ? "inline shrink-0" : "hidden",
                 isCurrent
                   ? "text-foreground"
                   : st === "approved"
                     ? "text-muted-foreground"
                     : "text-subtle-foreground",
-                !readOnly && "group-hover/stage:text-foreground"
+                !readOnly && "group-hover/stage:text-foreground",
               )}
             >
               {stage.shortLabel}
@@ -202,7 +217,7 @@ function ExpandedRail({
           </>
         );
         return (
-          <div key={stage.id} className="flex flex-1 items-center gap-1.5">
+          <div key={stage.id} className="flex min-w-0 flex-1 items-center gap-1.5">
             {readOnly ? (
               <span
                 aria-current={isCurrent ? "step" : undefined}
@@ -213,18 +228,19 @@ function ExpandedRail({
             ) : (
               <Link
                 to={stage.route}
+                search={stage.routeSearch ?? {}}
                 aria-label={`Go to ${stage.label} (stage ${stage.index} of 9)`}
-                aria-current={isCurrent ? "step" : undefined}
+                title={`${stage.index}. ${stage.label}`}
+                aria-current={!routerMarksAStage && isCurrent ? "step" : undefined}
                 className="group/stage flex min-w-0 flex-1 items-center gap-2"
               >
                 {inner}
               </Link>
             )}
             {i < stages.length - 1 && (
-              <span
-                aria-hidden
-                className={cn("h-px w-3 shrink-0 rounded-full", trackClasses(st))}
-              />
+              // The connector is the only thing here that can afford to give up
+              // width, so it is the only thing allowed to shrink.
+              <span aria-hidden className={cn("h-px w-3 rounded-full", trackClasses(st))} />
             )}
           </div>
         );

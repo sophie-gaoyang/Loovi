@@ -36,7 +36,7 @@ const PRIOR: HistoricalLearning[] = [
   {
     id: "h2",
     type: "audience",
-    rule: "Quiet Lab viewers skew toward DIY hobbyists; metaphors from electronics land harder than from biology.",
+    rule: "Viewers on this channel skew toward DIY hobbyists; metaphors from electronics land harder than from biology.",
     source: "Reaction interviews × 4 · viewer profiling",
     confidence: 0.69,
     decayDays: 120,
@@ -119,7 +119,7 @@ export const DEMO_MEMORY_LEDGER: HistoricalLearning[] = [
     ...e,
     introducedAt: "this loop",
     reinforcedCount: e.change === "reinforced" ? 2 : 1,
-    sourceProject: "Mystery-first science short",
+    sourceProject: "Glowing ocean short",
   })),
   ...PRIOR,
 ];

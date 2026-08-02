@@ -10,12 +10,12 @@ import appCss from "../styles.css?url";
 
 function NotFoundComponent() {
   return (
-    <div className="dark flex min-h-screen items-center justify-center bg-background px-4 text-foreground">
+    <div className="flex min-h-screen items-center justify-center bg-background px-4 text-foreground loovi-canvas">
       <div className="max-w-md text-center">
         <h1 className="font-mono text-[10px] uppercase tracking-[0.2em] text-subtle-foreground">
           404 · stage not found
         </h1>
-        <h2 className="mt-3 text-2xl font-semibold tracking-tight">
+        <h2 className="mt-3 font-serif text-2xl font-semibold tracking-tight">
           This isn't part of the loop
         </h2>
         <p className="mt-2 text-sm text-muted-foreground">
@@ -26,7 +26,13 @@ function NotFoundComponent() {
             to="/"
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Back to dashboard
+            Why Loovi
+          </Link>
+          <Link
+            to="/home"
+            className="inline-flex items-center justify-center rounded-md border border-border bg-surface px-4 py-2 text-sm text-foreground transition-colors hover:bg-surface-hover"
+          >
+            Your projects
           </Link>
           <Link
             to="/workspace"
@@ -45,25 +51,29 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Loovi — AI video growth studio" },
+      { title: "Loovi — AI that grows your YouTube" },
       {
         name: "description",
         content:
-          "A closed-loop creative workspace where every artifact is inspectable, every approval tracked, and every published video makes the next one smarter.",
+          "Make, package, test, learn — AI that grows your YouTube. The closed-loop studio for creators.",
       },
       { name: "author", content: "Loovi" },
-      { name: "color-scheme", content: "dark" },
-      { property: "og:title", content: "Loovi — AI video growth studio" },
+      { name: "color-scheme", content: "light" },
+      { property: "og:title", content: "Loovi — AI that grows your YouTube" },
       {
         property: "og:description",
         content:
-          "Closed-loop production harness for YouTube creators. Brief → scenes → assets → packaging → reaction lab → analytics.",
+          "Make, package, test, learn — AI that grows your YouTube. Set up → make → titles & thumbs → viewer test → results.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: "/loovi-mark.png" },
       { name: "twitter:card", content: "summary" },
+      { name: "twitter:image", content: "/loovi-mark.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
+      { rel: "icon", href: "/favicon.png", type: "image/png" },
+      { rel: "apple-touch-icon", href: "/loovi-mark.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       {
         rel: "preconnect",
@@ -72,7 +82,7 @@ export const Route = createRootRoute({
       },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap",
       },
     ],
   }),
@@ -83,7 +93,7 @@ export const Route = createRootRoute({
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en">
       <head>
         <HeadContent />
       </head>

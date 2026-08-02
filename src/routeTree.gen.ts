@@ -10,11 +10,14 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WorkspaceRouteImport } from './routes/workspace'
+import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as PackagingRouteImport } from './routes/packaging'
 import { Route as MemoryRouteImport } from './routes/memory'
 import { Route as IntakeRouteImport } from './routes/intake'
 import { Route as InsightRouteImport } from './routes/insight'
+import { Route as HomeRouteImport } from './routes/home'
+import { Route as GuideRouteImport } from './routes/guide'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as InsightLiveRouteImport } from './routes/insight.live'
@@ -22,6 +25,11 @@ import { Route as InsightLiveRouteImport } from './routes/insight.live'
 const WorkspaceRoute = WorkspaceRouteImport.update({
   id: '/workspace',
   path: '/workspace',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -49,6 +57,16 @@ const InsightRoute = InsightRouteImport.update({
   path: '/insight',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HomeRoute = HomeRouteImport.update({
+  id: '/home',
+  path: '/home',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuideRoute = GuideRouteImport.update({
+  id: '/guide',
+  path: '/guide',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AnalyticsRoute = AnalyticsRouteImport.update({
   id: '/analytics',
   path: '/analytics',
@@ -68,22 +86,28 @@ const InsightLiveRoute = InsightLiveRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
+  '/guide': typeof GuideRoute
+  '/home': typeof HomeRoute
   '/insight': typeof InsightRouteWithChildren
   '/intake': typeof IntakeRoute
   '/memory': typeof MemoryRoute
   '/packaging': typeof PackagingRoute
   '/settings': typeof SettingsRoute
+  '/welcome': typeof WelcomeRoute
   '/workspace': typeof WorkspaceRoute
   '/insight/live': typeof InsightLiveRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
+  '/guide': typeof GuideRoute
+  '/home': typeof HomeRoute
   '/insight': typeof InsightRouteWithChildren
   '/intake': typeof IntakeRoute
   '/memory': typeof MemoryRoute
   '/packaging': typeof PackagingRoute
   '/settings': typeof SettingsRoute
+  '/welcome': typeof WelcomeRoute
   '/workspace': typeof WorkspaceRoute
   '/insight/live': typeof InsightLiveRoute
 }
@@ -91,11 +115,14 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
+  '/guide': typeof GuideRoute
+  '/home': typeof HomeRoute
   '/insight': typeof InsightRouteWithChildren
   '/intake': typeof IntakeRoute
   '/memory': typeof MemoryRoute
   '/packaging': typeof PackagingRoute
   '/settings': typeof SettingsRoute
+  '/welcome': typeof WelcomeRoute
   '/workspace': typeof WorkspaceRoute
   '/insight/live': typeof InsightLiveRoute
 }
@@ -104,33 +131,42 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/analytics'
+    | '/guide'
+    | '/home'
     | '/insight'
     | '/intake'
     | '/memory'
     | '/packaging'
     | '/settings'
+    | '/welcome'
     | '/workspace'
     | '/insight/live'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/analytics'
+    | '/guide'
+    | '/home'
     | '/insight'
     | '/intake'
     | '/memory'
     | '/packaging'
     | '/settings'
+    | '/welcome'
     | '/workspace'
     | '/insight/live'
   id:
     | '__root__'
     | '/'
     | '/analytics'
+    | '/guide'
+    | '/home'
     | '/insight'
     | '/intake'
     | '/memory'
     | '/packaging'
     | '/settings'
+    | '/welcome'
     | '/workspace'
     | '/insight/live'
   fileRoutesById: FileRoutesById
@@ -138,11 +174,14 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AnalyticsRoute: typeof AnalyticsRoute
+  GuideRoute: typeof GuideRoute
+  HomeRoute: typeof HomeRoute
   InsightRoute: typeof InsightRouteWithChildren
   IntakeRoute: typeof IntakeRoute
   MemoryRoute: typeof MemoryRoute
   PackagingRoute: typeof PackagingRoute
   SettingsRoute: typeof SettingsRoute
+  WelcomeRoute: typeof WelcomeRoute
   WorkspaceRoute: typeof WorkspaceRoute
 }
 
@@ -153,6 +192,13 @@ declare module '@tanstack/react-router' {
       path: '/workspace'
       fullPath: '/workspace'
       preLoaderRoute: typeof WorkspaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/welcome': {
+      id: '/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WelcomeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -188,6 +234,20 @@ declare module '@tanstack/react-router' {
       path: '/insight'
       fullPath: '/insight'
       preLoaderRoute: typeof InsightRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/home': {
+      id: '/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof HomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guide': {
+      id: '/guide'
+      path: '/guide'
+      fullPath: '/guide'
+      preLoaderRoute: typeof GuideRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/analytics': {
@@ -228,11 +288,14 @@ const InsightRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AnalyticsRoute: AnalyticsRoute,
+  GuideRoute: GuideRoute,
+  HomeRoute: HomeRoute,
   InsightRoute: InsightRouteWithChildren,
   IntakeRoute: IntakeRoute,
   MemoryRoute: MemoryRoute,
   PackagingRoute: PackagingRoute,
   SettingsRoute: SettingsRoute,
+  WelcomeRoute: WelcomeRoute,
   WorkspaceRoute: WorkspaceRoute,
 }
 export const routeTree = rootRouteImport

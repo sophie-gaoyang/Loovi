@@ -8,6 +8,7 @@ import { TopStrip } from "./TopStrip";
 import { StageSidebar } from "./StageSidebar";
 import { NextMoveBar, type NextMove } from "./NextMoveBar";
 import { CommandPalette } from "./CommandPalette";
+import { HelpDrawer } from "./HelpDrawer";
 import { cn } from "@/lib/utils";
 
 interface AppShellProps {
@@ -18,20 +19,22 @@ interface AppShellProps {
 
 export function AppShell({ children, nextMove, className }: AppShellProps) {
   return (
-    <div className={cn("dark flex h-screen w-full overflow-hidden bg-background text-foreground", className)}>
+    <div
+      className={cn(
+        "flex h-screen w-full overflow-hidden bg-background text-foreground",
+        className,
+      )}
+    >
       <StageSidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopStrip />
-        <main
-          id="main"
-          className="relative flex-1 overflow-y-auto"
-          role="main"
-        >
+        <main id="main" className="loovi-canvas relative flex-1 overflow-y-auto" role="main">
           {children}
         </main>
       </div>
       {nextMove && <NextMoveBar move={nextMove} />}
       <CommandPalette />
+      <HelpDrawer />
     </div>
   );
 }

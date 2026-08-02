@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/loovi/AppShell";
 import { StageScaffold } from "@/components/loovi/StageScaffold";
 import { MemoryLedgerTable } from "@/components/loovi/MemoryLedgerTable";
+import { LookProfileCard } from "@/components/loovi/LookProfileCard";
+import { DEMO_CHANNEL_LOOK } from "@/lib/look-shape";
 import { DEMO_MEMORY_LEDGER } from "@/lib/mock/memory";
 import { DEMO_LEARNINGS } from "@/lib/mock/analytics";
 
@@ -32,10 +34,11 @@ function MemoryRoute() {
         stageId="learning-update"
         eyebrow="Channel memory ledger"
         title="What Loovi has learned about your channel"
-        description="A serious epistemic record. Every rule has a source, a confidence, and a decay window — so the system stays calibrated as your audience and craft evolve."
+        description="The channel Look lives here — visual, voice, and do-nots that carry across videos. Below that, every learning has a source, confidence, and decay window."
       >
         <div className="flex flex-col gap-6">
-          {/* Summary stats */}
+          <LookProfileCard look={DEMO_CHANNEL_LOOK} variant="full" />
+
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Stat label="Total rules" value={total.toString()} />
             <Stat label="New this loop" value={newThisLoop.toString()} accent />
@@ -50,7 +53,15 @@ function MemoryRoute() {
   );
 }
 
-function Stat({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
+function Stat({
+  label,
+  value,
+  accent = false,
+}: {
+  label: string;
+  value: string;
+  accent?: boolean;
+}) {
   return (
     <div className="loovi-elevation flex flex-col gap-1 rounded-xl border border-border bg-surface p-4">
       <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-subtle-foreground">

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   Youtube,
@@ -11,7 +12,9 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { AppShell } from "@/components/loovi/AppShell";
+import { GenerationStrategyPicker } from "@/components/loovi/GenerationStrategyPicker";
 import { StageScaffold } from "@/components/loovi/StageScaffold";
+import type { GenerationTierId } from "@/lib/model-routing";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/settings")({
@@ -37,9 +40,27 @@ interface Integration {
 }
 
 const INTEGRATIONS: Integration[] = [
-  { id: "yt",     name: "YouTube",         icon: Youtube,    status: "connected",     detail: "Quiet Lab · 28.4k subs · last sync 2m ago" },
-  { id: "drive",  name: "Google Drive",    icon: ImageIcon,  status: "connected",     detail: "Asset bucket · 1.2 GB used" },
-  { id: "slack",  name: "Slack",           icon: Bell,       status: "action_needed", detail: "Reauthorize · token expires in 3 days" },
+  {
+    id: "yt",
+    name: "YouTube",
+    icon: Youtube,
+    status: "connected",
+    detail: "Sample channel · 28.4k subs · last sync 2m ago",
+  },
+  {
+    id: "drive",
+    name: "Google Drive",
+    icon: ImageIcon,
+    status: "connected",
+    detail: "Asset bucket · 1.2 GB used",
+  },
+  {
+    id: "slack",
+    name: "Slack",
+    icon: Bell,
+    status: "action_needed",
+    detail: "Reauthorize · token expires in 3 days",
+  },
 ];
 
 interface ModelSlot {
@@ -50,26 +71,59 @@ interface ModelSlot {
 }
 
 const MODEL_SLOTS: ModelSlot[] = [
-  { stage: "Diagnosis",   current: "gpt-5 · diagnose-v4",     alternatives: ["claude-4.5 · diagnose-v2"],                pinned: true  },
-  { stage: "Brief",       current: "gpt-5 · brief-v6",        alternatives: ["claude-4.5 · brief-v3"],                   pinned: false },
-  { stage: "Scene graph", current: "claude-4.5 · scene-v3",   alternatives: ["gpt-5 · scene-v5", "gemini-2.5 · scene-v1"], pinned: false },
-  { stage: "Image",       current: "imagen-4 · still",        alternatives: ["flux-pro", "sdxl-turbo"],                  pinned: true  },
-  { stage: "Video",       current: "veo-4 · short",           alternatives: ["runway-gen4", "kling-2.0"],                pinned: false },
-  { stage: "Voice",       current: "elevenlabs · v3",         alternatives: ["openai-tts · alloy"],                      pinned: false },
+  {
+    stage: "Diagnosis",
+    current: "gpt-5 · diagnose-v4",
+    alternatives: ["claude-4.5 · diagnose-v2"],
+    pinned: true,
+  },
+  {
+    stage: "Brief",
+    current: "gpt-5 · brief-v6",
+    alternatives: ["claude-4.5 · brief-v3"],
+    pinned: false,
+  },
+  {
+    stage: "Scene graph",
+    current: "claude-4.5 · scene-v3",
+    alternatives: ["gpt-5 · scene-v5", "gemini-2.5 · scene-v1"],
+    pinned: false,
+  },
+  {
+    stage: "Image",
+    current: "imagen-4 · still",
+    alternatives: ["flux-pro", "sdxl-turbo"],
+    pinned: true,
+  },
+  {
+    stage: "Video",
+    current: "veo-4 · short",
+    alternatives: ["runway-gen4", "kling-2.0"],
+    pinned: false,
+  },
+  {
+    stage: "Voice",
+    current: "elevenlabs · v3",
+    alternatives: ["openai-tts · alloy"],
+    pinned: false,
+  },
 ];
 
 const SHORTCUTS: { keys: string; label: string }[] = [
-  { keys: "⌘K",   label: "Open command palette" },
-  { keys: "⌘↵",   label: "Run next move" },
-  { keys: "G I",  label: "Go to Intake" },
-  { keys: "G W",  label: "Go to Workspace" },
-  { keys: "G P",  label: "Go to Packaging" },
-  { keys: "/",    label: "Focus search" },
+  { keys: "⌘K", label: "Open command palette" },
+  { keys: "⌘↵", label: "Run next move" },
+  { keys: "G I", label: "Go to Intake" },
+  { keys: "G W", label: "Go to Workspace" },
+  { keys: "G P", label: "Go to Packaging" },
+  { keys: "/", label: "Focus search" },
   { keys: "[ / ]", label: "Prev / next scene" },
-  { keys: "A",    label: "Approve current artifact" },
+  { keys: "A", label: "Approve current artifact" },
 ];
 
 function SettingsRoute() {
+  const [videoTier, setVideoTier] = useState<GenerationTierId>("balanced");
+  const [audioTier, setAudioTier] = useState<GenerationTierId>("balanced");
+
   return (
     <AppShell>
       <StageScaffold
@@ -89,7 +143,13 @@ function SettingsRoute() {
                 label="Theme"
                 options={[
                   { id: "dark", label: "Dark", active: true, hint: "Default" },
-                  { id: "light", label: "Light", active: false, hint: "Coming soon", disabled: true },
+                  {
+                    id: "light",
+                    label: "Light",
+                    active: false,
+                    hint: "Coming soon",
+                    disabled: true,
+                  },
                 ]}
               />
               <ChoiceRow
@@ -134,9 +194,42 @@ function SettingsRoute() {
           </Section>
 
           <Section
-            eyebrow="Model slots"
-            title="Which model runs each stage"
-            description="Pin a model to keep it across loops, or let Loovi swap when eval scores justify it. See /analytics for the current scores."
+            eyebrow="Generation defaults"
+            title="Choose the outcome, not the vendor"
+            description="Balanced is the default. Loovi picks the exact model and shows its estimate before every run; you can override one asset without changing the whole project."
+          >
+            <div className="flex flex-col gap-5 rounded-xl border border-border bg-surface p-5">
+              <div className="flex flex-col gap-2">
+                <div>
+                  <h3 className="text-[14px] font-medium text-foreground">Video</h3>
+                  <p className="text-[12px] text-muted-foreground">
+                    Use Best selectively for the hook or a hero shot; drafts rarely need it.
+                  </p>
+                </div>
+                <GenerationStrategyPicker kind="video" value={videoTier} onChange={setVideoTier} />
+              </div>
+              <div className="h-px bg-border" />
+              <div className="flex flex-col gap-2">
+                <div>
+                  <h3 className="text-[14px] font-medium text-foreground">Voice</h3>
+                  <p className="text-[12px] text-muted-foreground">
+                    Preview cheaply, then use expressive voice only after narration is approved.
+                  </p>
+                </div>
+                <GenerationStrategyPicker kind="audio" value={audioTier} onChange={setAudioTier} />
+              </div>
+              <p className="font-mono text-[10px] leading-relaxed text-subtle-foreground">
+                Prices are estimates shown before generation. You pay for completed runs; failed
+                provider jobs are not charged. Actual model, cost, latency, and evaluation remain in
+                the harness.
+              </p>
+            </div>
+          </Section>
+
+          <Section
+            eyebrow="Advanced routing"
+            title="Pin an exact model"
+            description="Optional power-user controls. Auto lets Loovi route by Look, shot type, quality evaluations, availability, and your selected budget tier."
           >
             <div className="loovi-elevation overflow-hidden rounded-xl border border-border bg-surface">
               <div className="hidden grid-cols-12 gap-3 border-b border-border px-5 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-subtle-foreground sm:grid">
@@ -255,9 +348,7 @@ function ChoiceRow({
           >
             {o.label}
             {o.hint && (
-              <span className="ml-1 font-mono text-[10px] text-subtle-foreground">
-                · {o.hint}
-              </span>
+              <span className="ml-1 font-mono text-[10px] text-subtle-foreground">· {o.hint}</span>
             )}
           </button>
         ))}

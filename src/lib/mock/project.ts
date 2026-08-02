@@ -33,8 +33,8 @@ export interface DemoProject {
 
 export const DEMO_PROJECT: DemoProject = {
   id: "proj_mystery_first_short",
-  name: "Mystery-first science short",
-  channel: "Quiet Lab",
+  name: "Glowing ocean short",
+  channel: "Sample channel",
   currentStage: "scene-graph",
   primaryMetricLabel: "30s retention",
   primaryMetricValue: "47.2%",

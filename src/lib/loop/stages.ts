@@ -39,6 +39,12 @@ export interface LoopStage {
   icon: LucideIcon;
   /** Top-level route this stage primarily lives on. */
   route: "/intake" | "/workspace" | "/packaging" | "/insight" | "/analytics";
+  /**
+   * Sub-step to open when several stages share one route. Without it, four
+   * stages would all point at bare /workspace — every one of them would read as
+   * the current page, and every one would land on the same sub-step.
+   */
+  routeSearch?: { stage: StageId };
 }
 
 export const LOOP_STAGES: LoopStage[] = [
@@ -68,6 +74,7 @@ export const LOOP_STAGES: LoopStage[] = [
     description: "Promise, hook, audience, format",
     icon: FileText,
     route: "/workspace",
+    routeSearch: { stage: "brief" },
   },
   {
     id: "scene-graph",
@@ -77,6 +84,7 @@ export const LOOP_STAGES: LoopStage[] = [
     description: "Ordered scenes with prompts and narration",
     icon: GitBranch,
     route: "/workspace",
+    routeSearch: { stage: "scene-graph" },
   },
   {
     id: "media-generation",
@@ -86,6 +94,7 @@ export const LOOP_STAGES: LoopStage[] = [
     description: "Image, video, audio, and subtitle assets",
     icon: Sparkles,
     route: "/workspace",
+    routeSearch: { stage: "media-generation" },
   },
   {
     id: "assembly",
@@ -95,6 +104,7 @@ export const LOOP_STAGES: LoopStage[] = [
     description: "Render manifest and timeline lock",
     icon: Film,
     route: "/workspace",
+    routeSearch: { stage: "assembly" },
   },
   {
     id: "packaging",
@@ -126,7 +136,7 @@ export const LOOP_STAGES: LoopStage[] = [
 ];
 
 export const STAGE_BY_ID: Record<StageId, LoopStage> = Object.fromEntries(
-  LOOP_STAGES.map((s) => [s.id, s])
+  LOOP_STAGES.map((s) => [s.id, s]),
 ) as Record<StageId, LoopStage>;
 
 export function stageForRoute(pathname: string): LoopStage | undefined {

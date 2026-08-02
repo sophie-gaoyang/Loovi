@@ -21,11 +21,12 @@ export function TitleVariantCard({ variant, selected, onSelect }: Props) {
   const baselinePct = Math.min((variant.baselineCtr / SCALE) * 100, 100);
   return (
     <article
+      onClick={() => onSelect(variant.id)}
       className={cn(
-        "loovi-elevation flex flex-col gap-3 rounded-xl border bg-surface p-4 transition-all",
+        "loovi-elevation group flex cursor-pointer flex-col gap-3 rounded-xl border bg-surface p-4 transition-all",
         selected
           ? "border-primary/60 ring-1 ring-primary/30"
-          : "border-border hover:border-border-strong hover:bg-surface-hover"
+          : "border-border hover:border-border-strong hover:bg-surface-hover",
       )}
     >
       <header className="flex items-start justify-between gap-3">
@@ -40,7 +41,7 @@ export function TitleVariantCard({ variant, selected, onSelect }: Props) {
             "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors",
             selected
               ? "border-primary bg-primary text-primary-foreground"
-              : "border-border bg-background text-subtle-foreground hover:border-border-strong hover:text-foreground"
+              : "border-border bg-background text-transparent group-hover:text-subtle-foreground",
           )}
         >
           <Check className="h-3 w-3" strokeWidth={2.5} />

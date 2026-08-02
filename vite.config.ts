@@ -6,4 +6,14 @@
 // You can pass additional config via defineConfig({ vite: { ... } }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
-export default defineConfig();
+// Bind explicitly so Safari and `localhost` resolve reliably (IPv4).
+// Keep `npm run dev` running while you use the app.
+export default defineConfig({
+  vite: {
+    server: {
+      host: "0.0.0.0",
+      port: 8080,
+      strictPort: false,
+    },
+  },
+});

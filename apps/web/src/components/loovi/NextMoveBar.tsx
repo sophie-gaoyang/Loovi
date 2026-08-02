@@ -32,11 +32,9 @@ export function NextMoveBar({ move, className }: NextMoveBarProps) {
         type="button"
         onClick={move.onClick}
         className={cn(
-          // §17.7 — single solid CTA per screen, rounded-md (not pill).
-          // Mirrors YouTube's red Subscribe convention with our indigo primary.
-          "loovi-elevation pointer-events-auto group flex items-center gap-3 rounded-md border border-primary/60 bg-primary px-4 py-2.5 transition-all",
+          "loovi-elevation-lg pointer-events-auto group flex items-center gap-3 rounded-xl border border-primary/30 bg-primary px-4 py-2.5 transition-all",
           "hover:bg-primary-glow hover:border-primary",
-          "shadow-[0_8px_28px_oklch(0.72_0.18_265/0.35)]"
+          "shadow-[0_10px_32px_oklch(0.44_0.1_195/0.28)]",
         )}
       >
         <span className="flex flex-col items-start leading-tight">
