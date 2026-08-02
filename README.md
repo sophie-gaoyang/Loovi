@@ -1,6 +1,4 @@
-<img src="docs/screenshots/loovi-mark.png" alt="Loovi logo" width="72" />
-
-# Loovi
+# Loovi <img src="docs/screenshots/loovi-mark.png" alt="" width="44" height="44" />
 
 **Make, package, test, learn — AI that grows your YouTube.**
 
