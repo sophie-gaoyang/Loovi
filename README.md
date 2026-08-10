@@ -77,8 +77,6 @@ The repo ships with a demo project so anyone can walk the loop without connectin
 
 ## Product screenshots
 
-Screenshots live in [`docs/screenshots/`](docs/screenshots/) and are committed to the repo so they render on GitHub.
-
 ### 1. Marketing landing
 
 ![Landing — brand, slogan, CTAs, and Home-feed packaging preview](docs/screenshots/01-landing.png)
