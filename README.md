@@ -77,7 +77,7 @@ The repo ships with a demo project so anyone can walk the loop without connectin
 
 ## Product screenshots
 
-### 1. Marketing landing
+### 1. Landing Page
 
 ![Landing — brand, slogan, CTAs, and Home-feed packaging preview](docs/screenshots/01-landing.png)
 
